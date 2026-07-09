@@ -1,0 +1,10 @@
+pennylane
+pennylane-lightning
+autograd
+matplotlib
+scikit-learn
+jupyter
+notebook
+torch
+mlflow
+tqdm

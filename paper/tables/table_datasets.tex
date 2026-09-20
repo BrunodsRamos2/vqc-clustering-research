@@ -1,0 +1,33 @@
+\begin{table*}[t!]
+\centering
+\caption{Structural specifications of the 16 benchmark datasets evaluated in this study, comprising 6 non-linear synthetic manifolds and 10 real-world datasets from the UCI and OpenML repositories. $N$: sample size, $D$: native feature dimensionality, $n$: mapped qubit register count, $k$: target cluster count, PCA: whether dimensionality reduction is applied prior to quantum state preparation.}
+\label{tab:datasets}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c l}
+\toprule
+\textbf{Dataset} & \textbf{Samples ($N$)} & \textbf{Features ($D$)} & \textbf{Qubits ($n$)} & \textbf{Clusters ($k$)} & \textbf{PCA Reduction} & \textbf{Generation Parameters / Source Repository} \\
+\midrule
+\multicolumn{7}{l}{\textit{\textbf{Synthetic Non-Linear Manifolds}}} \\
+Blobs               & 200 & 2 & 2 & 3 & No  & 3 isotropic Gaussian centers, standard deviation $\sigma = 1.0$ \\
+Circles             & 200 & 2 & 2 & 2 & No  & Concentric rings, noise $= 0.05$, inner-to-outer factor $= 0.5$ \\
+Moons               & 200 & 2 & 2 & 2 & No  & Two interleaving half-moons, Gaussian noise $= 0.05$ \\
+Pinwheel 2D         & 200 & 2 & 3 & 3 & No  & 3 spiral arms, radial extent $= 2.0$, angular rate $= 0.25$, noise $= 0.05$ \\
+Three Circles       & 200 & 2 & 2 & 3 & No  & 3 concentric nested rings, noise $= 0.05$ \\
+Varied              & 200 & 2 & 3 & 3 & No  & 3 Gaussian clusters with unequal variances $[1.0, 2.5, 0.5]$ \\
+\midrule
+\multicolumn{7}{l}{\textit{\textbf{Real-World Benchmark Datasets}}} \\
+Breast Cancer       & 200 & 30 & 4 & 2 & Yes & Diagnostic breast tissue cell nuclei features, projected to 4D via PCA \\
+Digits              & 200 & 64 & 4 & 10 & Yes & $8 \times 8$ normalized grayscale pixel images of digits (0--9), PCA to 4D \\
+Ecoli               & 200 & 7  & 4 & 8  & Yes & Protein cellular localization sites (OpenML ID 39), PCA to 4D \\
+Glass               & 200 & 9  & 4 & 6  & Yes & Chemical composition of forensic glass types (OpenML ID 41), PCA to 4D \\
+Ionosphere          & 200 & 34 & 4 & 2  & Yes & High-frequency radar signals from the ionosphere (OpenML ID 40), PCA to 4D \\
+Iris                & 150 & 4  & 4 & 3  & No  & Native morphological sepal and petal measurements (UCI repository) \\
+Parkinsons          & 195 & 22 & 4 & 2  & Yes & Biomedical vocal phonation measurements (OpenML ID 1488), PCA to 4D \\
+Sonar               & 200 & 60 & 4 & 2  & Yes & Sonar signals bounced off metal cylinders vs. rocks (OpenML ID 40), PCA to 4D \\
+Vehicle             & 200 & 18 & 4 & 4  & Yes & Geometric silhouette descriptors of vehicle types (OpenML ID 54), PCA to 4D \\
+Wine                & 178 & 13 & 4 & 3  & Yes & Chemical constituents of wines from three cultivars, PCA to 4D \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

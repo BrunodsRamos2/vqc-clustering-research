@@ -1,0 +1,89 @@
+\providecommand{\methodname}{UQKL}
+\providecommand{\methodeuc}{UQKL-Euc}
+\providecommand{\methodgeo}{UQKL-Geo}
+
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+To rigorously evaluate the representational capacity and clustering capabilities of \methodname, we designed a comprehensive experimental protocol comparing our proposed hybrid quantum-classical framework against classical baselines and Euclidean quantum formulations across a diverse collection of benchmark domains. This section details the dataset suite, baseline configurations, quantum circuit hyperparameters, and inferential statistical methodology.
+
+\subsection{Benchmark Datasets Suite}
+\label{subsec:datasets}
+
+The experimental evaluation comprises 16 benchmark datasets divided into two complementary suites:
+\begin{enumerate}
+    \item \textbf{Synthetic Non-Linear Manifolds (6 Datasets):} Designed to test representation learning on complex geometries where straight-line Euclidean distances fail. The suite includes concentric rings (\textit{Circles} and \textit{Three Circles}), interlocking manifolds (\textit{Moons}), spiral arms (\textit{Pinwheel 2D}), and Gaussian clusters with isotropic and heteroscedastic variances (\textit{Blobs} and \textit{Varied}).
+    \item \textbf{Real-World Benchmark Datasets (10 Datasets):} Drawn from the UCI Machine Learning Repository \cite{dua2019uci} and OpenML collections, covering continuous biological, chemical, physical, and medical feature distributions (\textit{Breast Cancer}, \textit{Digits}, \textit{Ecoli}, \textit{Glass}, \textit{Ionosphere}, \textit{Iris}, \textit{Parkinsons}, \textit{Sonar}, \textit{Vehicle}, and \textit{Wine}).
+\end{enumerate}
+
+Table~\ref{tab:datasets} summarizes the structural specifications of all 16 datasets, including sample count $N$, original feature dimension $D$, mapped qubit register count $n$, target cluster count $k$, and generation parameters.
+
+\input{tables/table_datasets.tex}
+
+\subsubsection{Shared Pre-Processing Pipeline}
+
+To ensure that performance disparities reflect intrinsic algorithmic capability rather than pre-processing artifacts, all competing algorithms operate on identical representations:
+\begin{enumerate}
+    \item \textbf{Dimensionality Reduction (PCA):} When native feature dimensionality exceeds the available qubit count ($D > n$), Principal Component Analysis (PCA) is applied to project classical input vectors onto the $n=4$ leading orthogonal principal components. For \textit{Iris} ($D=4$) and the synthetic 2D datasets ($D=2$), input coordinates are mapped directly without reduction.
+    \item \textbf{Angular State Scaling:} Continuous features are normalized to the compact interval $[0, \pi]$ via affine Min-Max scaling:
+    \begin{equation}
+        x_{i, d} \leftarrow \pi \cdot \frac{x_{i, d} - \min(X_d)}{\max(X_d) - \min(X_d)},
+    \end{equation}
+    aligning input magnitudes directly with the operational domain of single-qubit rotational operators ($R_Y$ and $R_Z$).
+    \item \textbf{Shared Graph Skeleton:} A single $k$-Nearest Neighbors ($k$-NN) graph with uniform neighborhood size $b_{\text{neighbors}} = 5$ is constructed over the scaled coordinates. The resulting indicator matrix $D$ and metric matrices ($M_{\text{euc}}$ and geodesic $M_{\text{geo}}$ evaluated via Dijkstra shortest paths) are shared identically across all graph-dependent algorithms.
+\end{enumerate}
+
+\subsection{Baseline Models and Comparative Hypotheses}
+\label{subsec:baselines}
+
+To establish a comprehensive and unbiased comparison, we evaluate \methodname\ against five competitive classical algorithms covering static kernels, graph partitioning, density-based grouping, and unsupervised multiple kernel learning, as well as an Euclidean quantum formulation and an untrained quantum feature map control:
+\begin{enumerate}
+    \item \textbf{Kernel $K$-Means:} Projects classical input vectors into an infinite-dimensional Reproducing Kernel Hilbert Space (RKHS) induced by an isotropic Gaussian Radial Basis Function (RBF) kernel, $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|_2^2)$, followed by standard $K$-Means clustering on the Gram matrix ($n_{\text{init}}=10$). To identify the optimal scale, we conduct a grid search over $\gamma \in \{0.01, 0.1, 1.0, 10.0\}$. This baseline tests whether non-linear Hilbert space projections alone suffice without topological graph regularization.
+    \item \textbf{Spectral Clustering (KNN):} Constructs an affinity graph based on local connectivity (`nearest\_neighbors') followed by normalized spectral Laplacian decomposition and $K$-Means partitioning. To maintain strict isomorphic parity with the topological skeleton employed by the graph-based quantum and classical models ($b_{\text{neighbors}} = 5$), the neighborhood parameter is fixed at $k = 5$, eliminating parameter-selection bias.
+    \item \textbf{Spectral Clustering (RBF):} Evaluates global dense Gaussian affinities via a static RBF kernel (`rbf'), sweeping $\gamma \in \{0.01, 0.1, 1.0, 10.0\}$ via grid search. This isolates whether fixed continuous metric kernels can capture non-convex topologies without adaptive representation learning.
+    \item \textbf{DBSCAN (Density-Based Spatial Clustering):} A non-parametric density-based clustering algorithm capable of discovering clusters of arbitrary geometric shape and filtering background noise (`min\_samples=3'). We conduct a fine-grained grid search over the neighborhood radius parameter $\epsilon \in \{0.15, 0.25, 0.35, 0.5, 0.7, 1.0\}$.
+    \item \textbf{Classical UMKL (Zhuang et al., 2011 \cite{zhuang2011unsupervised}):} The classical benchmark in unsupervised multiple kernel learning. UMKL optimizes a convex combination of $M=13$ candidate RBF kernels with bandwidths on an exponential scale ($\gamma_m \in [2^{-6}, \dots, 2^{6}]$) via projected gradient descent on the simplex, minimizing a dual reconstruction and distortion objective over the shared $k$-NN graph ($b_{\text{neighbors}}=5$). We sweep the distortion multiplier $\gamma \in \{0.01, 0.1, 1.0, 10.0\}$.
+    \item \textbf{\methodeuc\ (Quantum Euclidean Formulation):} A 10-layer Variational Quantum Circuit trained under the continuous dual loss using straight-line Euclidean distances $M_{\text{euc}, ij} = \|\mathbf{x}_i - \mathbf{x}_j\|_2^2$ for the global distortion penalty. Evaluated over $\gamma \in \{0.01, 0.1, 1.0, 10.0\}$.
+    \item \textbf{\methodgeo\ (Proposed Manifold-Adaptive Quantum Formulation):} Our core proposal, replacing Euclidean straight-line penalties with geodesic shortest-path distances $M_{\text{geo}, ij} = [d_G(\mathbf{x}_i, \mathbf{x}_j)]^2$ computed via Dijkstra's algorithm over the shared $k$-NN graph ($k=5$), with infinite paths between disconnected components bounded by $2 \cdot \max(d_{\text{finite}})$. Evaluated over $\gamma \in \{0.01, 0.1, 1.0, 10.0\}$.
+\end{enumerate}
+
+\subsection{Quantum Circuit Architecture and Optimization Hyperparameters}
+\label{subsec:quantum_architecture}
+
+The hybrid quantum-classical pipeline is implemented using PennyLane \cite{bergholm2018pennylane} integrated with PyTorch. Quantum circuits are simulated using the full state-vector simulator (`default.qubit`). Analytical gradients $\nabla_\theta J_{\text{total}}$ are evaluated exactly via the parameter-shift rule.
+
+\subsubsection{Hardware-Efficient Layered Ansatz}
+The parameterized quantum feature map $U(\mathbf{x}, \theta)$ maps classical input vectors into an $n$-qubit Hilbert space through $L=10$ repeating layers. For each layer $l \in \{1, \dots, L\}$ and each qubit $i \in \{0, \dots, n-1\}$:
+\begin{enumerate}
+    \item \textbf{Single-Qubit Rotational Gates:} Two independent rotations are executed:
+    \begin{equation}
+        R_Y(\phi_{RY}) \quad \text{with} \quad \phi_{RY} = w_{l, i, 0} \cdot x_i + w_{l, i, 1},
+    \end{equation}
+    followed by
+    \begin{equation}
+        R_Z(\phi_{RZ}) \quad \text{with} \quad \phi_{RZ} = w_{l, i, 2} \cdot x_i,
+    \end{equation}
+    allocating 3 trainable parameters per qubit per layer.
+    \item \textbf{Periodic Entangling Ring:} Qubits are coupled through a circular topology of Controlled-NOT gates:
+    \begin{equation}
+        \prod_{i=0}^{n-1} \text{CNOT}_{i, (i+1) \pmod n}.
+    \end{equation}
+\end{enumerate}
+Across the entire circuit, the total parameter dimension is $|\theta| = 3 \times n \times L = 30n$ (60 parameters for 2-qubit synthetic geometries and 120 parameters for 4-qubit real-world benchmarks). The pairwise transition probability (state fidelity) between samples $\mathbf{x}_i$ and $\mathbf{x}_j$ is evaluated via the adjoint circuit:
+\begin{equation}
+    K_\theta(\mathbf{x}_i, \mathbf{x}_j) = |\langle 0^{\otimes n} | U^\dagger(\mathbf{x}_j, \theta) U(\mathbf{x}_i, \theta) | 0^{\otimes n} \rangle|^2.
+\end{equation}
+
+\subsubsection{Optimization Hyperparameters and Early Stopping}
+Parameter optimization is performed using the Adam algorithm with initial learning rate $\eta = 0.05$ and weight decay regularizer $\lambda = 0.01$. Training proceeds for up to $E = 200$ epochs. To avoid over-rotation and conserve computational resources, an automated early stopping criterion is enforced: optimization terminates if the change in overall cost satisfies $|\Delta J_{\text{total}}| < 10^{-4}$ for 25 consecutive epochs (patience $=25$).
+
+\subsection{Statistical Validation Methodology and Inferential Protocol}
+\label{subsec:statistical_protocol}
+
+To ensure rigorous validation and eliminate selection bias or transductive data leakage:
+\begin{enumerate}
+    \item \textbf{Monte Carlo Evaluation ($N=30$ Independent Runs):} Each model and dataset combination is evaluated over 30 independent stochastic runs with fixed pseudo-random seeds ($42 \dots 71$). Each run instantiates new initial parameters $\theta_0 \sim \mathcal{N}(0, 0.01)$ and distinct synthetic noise realizations.
+    \item \textbf{Hyperparameter Selection Protocol ($\gamma^*$):} For each model and dataset, we select the optimal distortion parameter $\gamma^* \in \{0.01, 0.1, 1.0, 10.0\}$ that maximizes the sample mean ARI across all 30 runs. Reported metrics correspond strictly to the sample mean ($\mu$), standard deviation ($\sigma$), Standard Error of the Mean ($\text{SEM} = \sigma / \sqrt{30}$), and 95\% confidence intervals ($\mu \pm 1.96 \cdot \text{SEM}$) over all 30 realizations at that fixed $\gamma^*$.
+    \item \textbf{Evaluation Metrics:} Clustering accuracy is measured against true partitions via the Adjusted Rand Index (ARI) and Normalized Mutual Information (NMI), and internal cluster geometry is audited via the Silhouette Score, Davies-Bouldin Index (DBI), and Calinski-Harabasz Index (CHI).
+    \item \textbf{Inferential Hypothesis Testing:} Differences between paired stochastic runs are diagnosed for normality via the Shapiro-Wilk test. When normality holds ($p > 0.05$), the Paired Student's $t$-test is applied; when normality is rejected ($p \le 0.05$), the non-parametric Wilcoxon Signed-Rank test is employed. Global multi-dataset rankings are assessed via the Friedman test with Iman-Davenport correction ($F_F$) and the Nemenyi post-hoc Critical Difference procedure \cite{demsar2006statistical}.
+\end{enumerate}

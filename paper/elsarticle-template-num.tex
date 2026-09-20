@@ -1,0 +1,66 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{amssymb}
+\usepackage{amsmath}
+
+\newcommand{\methodname}{UQKL}
+\newcommand{\methodeuc}{UQKL-Euc}
+\newcommand{\methodgeo}{UQKL-Geo}
+
+% Remover roda pé
+\makeatletter
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+
+\journal{Pattern Recognition}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Unsupervised Quantum Kernel Learning: A Data-Driven Variational Framework for Manifold Clustering}
+
+\author[cin]{Bruno D. S. Ramos\corref{cor1}}
+\ead{bsr@cin.ufpe.br}
+\cortext[cor1]{Corresponding author}
+
+\author[cin]{Fernando Maciano de Paula Neto}
+
+\author[cin]{Francisco de Assis Tenorio de Carvalho}
+
+\affiliation[cin]{organization={Centro de Inform{\'a}tica, Universidade Federal de Pernambuco (CIn/UFPE)},
+            addressline={Av. Jornalista An{\'i}bal Fernandes, s/n, Cidade Universit{\'a}ria}, 
+            city={Recife},
+            postcode={50740-560},
+            state={PE},
+            country={Brazil}}
+
+\begin{abstract}
+\end{abstract}
+
+\begin{keyword}
+Quantum Machine Learning \sep Unsupervised Learning \sep Variational Quantum Circuits \sep Quantum Kernel Methods \sep Spectral Clustering \sep Manifold Learning
+\end{keyword}
+
+\end{frontmatter}
+
+%% Main body sections
+\input{sections/1_introduction}
+\input{sections/2_related_work}
+\input{sections/3_methodology}
+\input{sections/4_experimental_setup}
+\input{sections/5_results}
+\input{sections/6_conclusion}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

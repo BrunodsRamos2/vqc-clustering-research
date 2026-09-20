@@ -1,0 +1,36 @@
+\providecommand{\methodname}{UQKL}
+\providecommand{\methodeuc}{UQKL-Euc}
+\providecommand{\methodgeo}{UQKL-Geo}
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+In this paper, we addressed the foundational challenge of training Parameterized Quantum Circuits for clustering in a strictly unsupervised regime. While prior attempts relying on discrete internal clustering metrics encountered piece-wise constant loss landscapes and vanishing gradients, we introduced \methodname\ (\textit{Unsupervised Quantum Kernel Learning}), a continuous, analytically differentiable variational quantum framework. By regularizing an ansatz-induced Hilbert-Schmidt fidelity matrix via a dual-loss objective that balances localized convex neighborhood reconstruction with global metric distortion penalties, \methodname\ enables stable parameter optimization without requiring external supervision or label guidance.
+
+\subsection{Summary of Scientific Insights}
+
+Through an extensive empirical protocol spanning 16 benchmark datasets (6 synthetic non-linear manifolds and 10 real-world collections), 7 comparative algorithms, and 30 independent stochastic realizations per configuration ($N=30$), this study established several core insights directly answering our research questions:
+\begin{enumerate}
+    \item \textbf{Analytical Viability of Unsupervised VQCs (RQ1):} The continuous dual loss formulation guarantees smooth parameter-shift gradients throughout training, overcoming the barren optimization surfaces documented in earlier investigations. In over $88\%$ of all benchmark runs, parameter trajectories stabilized into robust energy basins well before the maximum budget of 200 epochs, validating early stopping as an effective regularizer against angular over-rotation.
+    \item \textbf{Resolution of Topological Manifolds (RQ2):} Our comparative analysis between \methodeuc\ (Euclidean distortion penalty) and \methodgeo\ (geodesic shortest-path penalty on neighborhood graphs) resolved the metric conflict dilemma. On non-convex geometries such as concentric rings and interlocking spirals, straight-line Euclidean penalties enforce contradictory geometric forces across radial voids, leading to cluster collapse. Conversely, geodesic shortest-path constraints prevent spatial shortcuts, yielding clean block-diagonal quantum kernel matrices with near-zero inter-cluster affinity ($0.025$) and high intra-cluster fidelity ($0.476$).
+    \item \textbf{Empirical and Inferential Superiority (RQ3):} Under multi-dataset non-parametric ranking based on the Dem\v{s}ar methodology, \methodgeo\ secured the top overall rank ($\text{Rank} = 3.16$), outperforming Kernel $K$-Means ($3.19$), Spectral RBF ($3.56$), \methodeuc\ ($4.03$), Spectral KNN ($4.44$), classical UMKL ($4.75$), and DBSCAN ($4.88$). In pairwise inferential testing over 96 dataset-model comparisons, \methodgeo\ achieved statistically significant wins in 49 comparisons and statistical parity in 27, establishing particular dominance over the classical state of the art in multiple kernel learning.
+\end{enumerate}
+
+\subsection{Methodological and Computational Limitations}
+
+Despite its strong empirical performance, the current formulation of \methodname\ presents limitations that outline clear engineering trade-offs:
+\begin{enumerate}
+    \item \textbf{Quadratic Kernel Evaluation Complexity:} Computing the exact $N \times N$ pairwise quantum fidelity matrix requires evaluating $O(N^2)$ circuit executions per training epoch. While tractable on classical state-vector simulators for moderate sample sizes ($N \le 300$), direct quadratic evaluation presents a computational bottleneck for large-scale data corpora.
+    \item \textbf{Sensitivity to Dimensionality Reduction:} On high-dimensional empirical datasets, input features must be projected into $n \le 4$ qubits to accommodate near-term quantum simulators and shallow NISQ register limits. Although our shared topological graph effectively preserves dominant structural modes under PCA, non-linear manifolds embedded in high ambient dimensions can experience metric distortion before quantum state preparation.
+    \item \textbf{Idealized State-Vector Simulation:} The benchmark presented in this investigation was executed using noiseless state-vector simulation (`default.qubit`). Physical quantum processing units (QPUs) introduce hardware-level noise, gate infidelities, and finite measurement shot noise, which may introduce stochastic variance into the analytical parameter-shift gradients.
+\end{enumerate}
+
+\subsection{Future Research Directions}
+
+These limitations define immediate and promising directions for subsequent research:
+\begin{enumerate}
+    \item \textbf{Stochastic Sub-Sampling and Quantum Nystr{\"o}m Approximations:} To alleviate the $O(N^2)$ complexity barrier, future work will explore stochastic mini-batch training over random edge subgraphs alongside quantum Nystr{\"o}m projection techniques, where the full kernel matrix is approximated using $m \ll N$ quantum landmark states, reducing computational complexity to $O(m N)$.
+    \item \textbf{Adaptive Multi-Resolution Neighborhoods:} Rather than fixing a uniform neighborhood size $k = b_{\text{neighbors}} = 5$, extending the framework to infer local graph density dynamically could enhance clustering robustness in manifolds with non-uniform point densities.
+    \item \textbf{Physical QPU Deployment and Error Mitigation:} Deploying \methodname\ on physical superconducting and trapped-ion quantum hardware constitutes a natural progression. Future investigations will evaluate zero-noise extrapolation (ZNE) and readout error mitigation to assess how noise channels affect the block-diagonalization properties of variational quantum kernels.
+    \item \textbf{End-to-End Deep Quantum Feature Maps:} Exploring alternating data re-uploading ansatzes and parameterized continuous embedding networks may allow simultaneous feature selection and manifold clustering, bypassing classical pre-processing entirely.
+\end{enumerate}

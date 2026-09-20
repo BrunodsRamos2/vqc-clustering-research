@@ -1,0 +1,33 @@
+\begin{table*}[t!]
+\centering
+\caption{Pairwise statistical significance testing of \methodgeo\ against classical baselines and \methodeuc\ on Adjusted Rand Index (ARI) across $N=30$ independent runs. For each comparison, difference normality was pre-tested via Shapiro-Wilk ($p > 0.05$ invokes Paired Student's $t$-test; $p \le 0.05$ invokes Wilcoxon Signed-Rank test). Significance levels: $^{***}p < 0.001$, $^{**}p < 0.01$, $^{*}p < 0.05$, and $^{\text{ns}}p \ge 0.05$. Signs ($+$/$-$) denote whether \methodgeo\ achieved higher or lower mean performance.}
+\label{tab:hypothesis_testing}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{vs. Kernel K-Means} & \textbf{vs. Spectral (KNN)} & \textbf{vs. Spectral (RBF)} & \textbf{vs. DBSCAN} & \textbf{vs. UMKL (Class.)} & \textbf{vs. UQKL-Euc} \\
+\midrule
+\multicolumn{7}{l}{\textit{\textbf{Synthetic Non-Linear Manifolds}}} \\
+Blobs & $- (0.594)^{\text{ns}}$ & $+ (0.036)^{*}$ & $- (0.583)^{\text{ns}}$ & $+ (9.9e-06)^{***}$ & $+ (0.397)^{\text{ns}}$ & $+ (0.530)^{\text{ns}}$ \\
+Circles & $+ (1.7e-06)^{***}$ & $+ (0.028)^{*}$ & $+ (5.4e-06)^{***}$ & $+ (0.317)^{\text{ns}}$ & $- (0.317)^{\text{ns}}$ & $+ (1.7e-06)^{***}$ \\
+Moons & $+ (1.7e-06)^{***}$ & $+ (3.0e-06)^{***}$ & $- (0.012)^{*}$ & $- (0.012)^{*}$ & $- (0.012)^{*}$ & $+ (1.7e-06)^{***}$ \\
+Pinwheel 2D & $+ (0.216)^{\text{ns}}$ & $+ (1.2e-05)^{***}$ & $- (3.0e-05)^{***}$ & $+ (3.6e-07)^{***}$ & $- (6.6e-04)^{***}$ & $- (6.5e-03)^{**}$ \\
+Three Circles & $- (4.1e-06)^{***}$ & $- (1.9e-09)^{***}$ & $+ (8.2e-13)^{***}$ & $- (8.3e-07)^{***}$ & $- (1.9e-09)^{***}$ & $+ (1.1e-05)^{***}$ \\
+Varied & $- (2.4e-04)^{***}$ & $- (0.153)^{\text{ns}}$ & $+ (8.1e-05)^{***}$ & $+ (2.6e-06)^{***}$ & $+ (0.101)^{\text{ns}}$ & $+ (0.217)^{\text{ns}}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{\textbf{Real-World Benchmark Datasets}}} \\
+Breast Cancer & $- (0.071)^{\text{ns}}$ & $+ (7.4e-07)^{***}$ & $+ (4.9e-03)^{**}$ & $+ (0.710)^{\text{ns}}$ & $+ (5.2e-14)^{***}$ & $+ (0.447)^{\text{ns}}$ \\
+Digits & $- (0.011)^{*}$ & $+ (0.042)^{*}$ & $+ (2.5e-03)^{**}$ & $+ (6.9e-13)^{***}$ & $+ (5.7e-04)^{***}$ & $+ (0.779)^{\text{ns}}$ \\
+Ecoli & $- (0.935)^{\text{ns}}$ & $+ (0.793)^{\text{ns}}$ & $- (2.9e-17)^{***}$ & $+ (0.309)^{\text{ns}}$ & $- (2.1e-13)^{***}$ & $+ (0.253)^{\text{ns}}$ \\
+Glass & $- (3.5e-12)^{***}$ & $+ (5.8e-04)^{***}$ & $- (9.6e-06)^{***}$ & $- (1.1e-18)^{***}$ & $+ (1.9e-09)^{***}$ & $- (0.761)^{\text{ns}}$ \\
+Ionosphere & $+ (3.3e-03)^{**}$ & $+ (0.014)^{*}$ & $+ (0.490)^{\text{ns}}$ & $+ (0.237)^{\text{ns}}$ & $+ (5.8e-11)^{***}$ & $= (1.000)^{\text{ns}}$ \\
+Iris & $- (0.661)^{\text{ns}}$ & $- (7.8e-07)^{***}$ & $+ (5.5e-04)^{***}$ & $+ (7.0e-07)^{***}$ & $+ (7.0e-07)^{***}$ & $+ (2.0e-06)^{***}$ \\
+Parkinsons & $- (1.7e-06)^{***}$ & $+ (0.543)^{\text{ns}}$ & $- (1.5e-04)^{***}$ & $+ (0.490)^{\text{ns}}$ & $+ (8.1e-03)^{**}$ & $- (0.036)^{*}$ \\
+Sonar & $+ (6.7e-04)^{***}$ & $+ (0.483)^{\text{ns}}$ & $+ (0.021)^{*}$ & $- (0.339)^{\text{ns}}$ & $+ (8.3e-07)^{***}$ & $= (0.317)^{\text{ns}}$ \\
+Vehicle & $- (0.205)^{\text{ns}}$ & $+ (0.883)^{\text{ns}}$ & $+ (6.5e-03)^{**}$ & $+ (9.2e-07)^{***}$ & $+ (0.221)^{\text{ns}}$ & $+ (0.253)^{\text{ns}}$ \\
+Wine & $+ (5.0e-19)^{***}$ & $+ (1.8e-17)^{***}$ & $- (9.7e-16)^{***}$ & $+ (7.9e-33)^{***}$ & $+ (5.5e-03)^{**}$ & $- (0.634)^{\text{ns}}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

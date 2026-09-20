@@ -1,0 +1,83 @@
+\providecommand{\methodname}{UQVL-KA}
+
+\section{Proposed Methodology: \methodname}
+\label{sec:methodology}
+
+The proposed \methodname\ framework relies on a hybrid quantum-classical architecture designed to optimize a quantum similarity metric without supervision. The process is divided into topological skeleton extraction, quantum state preparation, dual-loss optimization, and downstream spectral clustering.
+
+\subsection{Topological Classical Skeleton}
+Before engaging the quantum circuit, we extract the intrinsic geometry of the dataset $X \in \mathbb{R}^{N \times D}$. First, a $k$-Nearest Neighbors ($k$-NN) adjacency graph $D \in \{0, 1\}^{N \times N}$ is constructed to capture local topology. Subsequently, a global geodesic distance matrix $M \in \mathbb{R}^{N \times N}$ is computed using Dijkstra's shortest-path algorithm traversing exclusively over the edges of $D$. To ensure scale-invariance during optimization across diverse datasets, $M$ is normalized to $M_{scaled} \in [0, 1]$:
+\begin{equation}
+    M_{scaled} = \frac{M}{\max(M) + \epsilon}
+\end{equation}
+
+\subsection{Quantum Feature Map and Ansatz Architecture}
+Classical data points $\mathbf{x}_i$ are embedded into a quantum Hilbert space using a parameterized Variational Quantum Circuit $U(\theta, \mathbf{x})$. To maximize expressivity, we employ a deep ansatz with $L=15$ layers. Each layer consists of parameterized single-qubit rotations $RY(\theta_{l,i,0} \cdot x_{i} + \theta_{l,i,1})$ and $RZ(\theta_{l,i,2} \cdot x_{i})$, followed by a ring of $CNOT$ gates to induce maximal entanglement. The corresponding quantum state is:
+\begin{equation}
+    |\psi(\mathbf{x}_i, \theta)\rangle = U(\theta, \mathbf{x}_i) |0\rangle^{\otimes n}
+\end{equation}
+The quantum similarity (kernel matrix) between any two points is measured via the transition fidelity \cite{schuld2019quantum}:
+\begin{equation}
+    K_\theta(\mathbf{x}_i, \mathbf{x}_j) = \left| \langle \psi(\mathbf{x}_i, \theta) | \psi(\mathbf{x}_j, \theta) \rangle \right|^2
+\end{equation}
+
+\subsection{Dual Topological Loss Function}
+The core innovation of \methodname\ is the unsupervised optimization of the variational parameters $\theta$. The cost function is a balanced combination of a local reconstruction error ($J_{rec}$) and a global geodesic distortion penalty ($J_{dist}$):
+\begin{equation}
+    J_{total}(\theta) = J_{rec}(\theta) + \gamma \cdot J_{dist}(\theta)
+\end{equation}
+The local reconstruction loss forces the quantum kernel to perfectly map each point as a linear combination of its $k$-NN topological neighbors \cite{roweis2000nonlinear}:
+\begin{equation}
+    J_{rec}(\theta) = \frac{1}{N} \sum_{i=1}^N \left\| \mathbf{x}_i - \sum_{j=1}^N \tilde{K}_{i,j}(\theta) \mathbf{x}_j \right\|_2^2
+\end{equation}
+where $\tilde{K}_{i,j}$ is the normalized masked quantum affinity. 
+The global distortion loss acts as a repulsive force in the Hilbert space, pushing apart points that have high geodesic distance on the classical manifold:
+\begin{equation}
+    J_{dist}(\theta) = \frac{1}{N^2} \sum_{i=1}^N \sum_{j=1}^N K_\theta(\mathbf{x}_i, \mathbf{x}_j) \cdot M_{scaled; i,j}
+\end{equation}
+
+The gradients $\nabla_\theta J_{total}$ are evaluated using automatic differentiation via the parameter-shift rule \cite{schuld2019evaluating}, and the weights $\theta$ are updated using the Adam optimizer.
+
+\subsection{Downstream Spectral Clustering}
+Upon convergence, the optimized quantum kernel matrix $K_{\theta^*}$ is supplied to the standard Spectral Clustering algorithm \cite{von2007tutorial}. By computing the normalized graph Laplacian of $K_{\theta^*}$, we project the data into a linear eigenspace and apply K-Means to extract the final discrete cluster assignments $\hat{y}$.
+
+\subsection{Complete Algorithmic Pipeline}
+The end-to-end execution flow of \methodname\ is formalized in Algorithm~\ref{alg:uqvl_ka}.
+
+TO DO: MAKE SURE THAT THE EQUATIONS ARE ALL OK!!!!!!!!!!
+\begin{algorithm}[H]
+\caption{\methodname: Unsupervised Quantum Variational Learning based on Kernel Alignment}
+\label{alg:uqvl_ka}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Dataset $X \in \mathbb{R}^{N \times D}$, number of clusters $K$, neighbors $k=5$, circuit depth $L=15$, learning rate $\eta=0.01$, distortion weight $\gamma$, max epochs $E=100$.
+\ENSURE Cluster assignments $\hat{y} \in \{1, \dots, K\}^N$, optimized VQC parameters $\theta^*$.
+
+\STATE \textbf{Stage 1: Classical Topological Skeleton Extraction}
+\STATE Construct $k$-NN adjacency graph $D \in \{0, 1\}^{N \times N}$ from $X$.
+\STATE Compute shortest-path geodesic distance matrix $M$ over graph $D$ via Dijkstra's algorithm.
+\STATE Normalize geodesic distances: $M_{scaled} \leftarrow M / (\max(M) + \epsilon)$.
+
+\STATE \textbf{Stage 2: Data Preprocessing \& Quantum Initialization}
+\STATE Scale features $X \leftarrow \text{MinMaxScaler}(X, [0, \pi])$.
+\STATE Initialize VQC parameters $\theta_0 \sim \mathcal{N}(0, 0.01)^{L \times n \times 3}$.
+
+\STATE \textbf{Stage 3: Unsupervised Dual Topological Training}
+\FOR{epoch $e = 1$ \TO $E$}
+    \STATE Evaluate quantum kernel fidelities $K_\theta(x_i, x_j) = |\langle \psi(x_i, \theta) | \psi(x_j, \theta) \rangle|^2, \forall i, j$.
+    \STATE Compute masked local affinity matrix $\tilde{K}_\theta \leftarrow K_\theta \odot D$.
+    \STATE Compute local reconstruction loss $J_{rec}(\theta) \leftarrow \frac{1}{N} \sum_{i=1}^N \|x_i - \sum_j \tilde{K}_{i,j}(\theta) x_j \|_2^2$.
+    \STATE Compute global geodesic distortion $J_{dist}(\theta) \leftarrow \frac{1}{N^2} \sum_{i,j} K_\theta(x_i, x_j) \cdot M_{scaled; i,j}$.
+    \STATE Calculate total loss $J_{total}(\theta) \leftarrow J_{rec}(\theta) + \gamma \cdot J_{dist}(\theta)$.
+    \STATE Evaluate analytical gradients $\nabla_\theta J_{total}$ via Parameter-Shift Rule.
+    \STATE Update weights $\theta \leftarrow \text{Adam}(\theta, \nabla_\theta J_{total}, \eta)$.
+\ENDFOR
+
+\STATE \textbf{Stage 4: Spectral Clustering Partitioning}
+\STATE Compute final optimized quantum kernel matrix $K_{\theta^*}$.
+\STATE Construct normalized graph Laplacian $L_{sym} \leftarrow I - D_K^{-1/2} K_{\theta^*} D_K^{-1/2}$.
+\STATE Extract top $K$ eigenvectors $V \in \mathbb{R}^{N \times K}$ of $L_{sym}$.
+\STATE Predict final cluster labels $\hat{y} \leftarrow \text{KMeans}(V, K)$.
+\RETURN $\hat{y}, \theta^*$
+\end{algorithmic}
+\end{algorithm}

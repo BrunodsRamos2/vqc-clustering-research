@@ -1,0 +1,36 @@
+\begin{thebibliography}{1}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{schuld2019quantum}
+M.~Schuld, N.~Killoran, Quantum machine learning in feature hilbert spaces, Physical Review Letters 122~(4) (2019) 040502.
+
+\bibitem{roweis2000nonlinear}
+S.~T. Roweis, L.~K. Saul, Nonlinear dimensionality reduction by locally linear embedding, Science 290~(5500) (2000) 2323--2326.
+
+\bibitem{schuld2019evaluating}
+M.~Schuld, V.~Bergholm, C.~Gogolin, J.~Izaac, N.~Killoran, Evaluating analytic gradients on quantum hardware, Physical Review A 99~(3) (2019) 032331.
+
+\bibitem{von2007tutorial}
+U.~Von~Luxburg, A tutorial on spectral clustering, Statistics and computing 17~(4) (2007) 395--416.
+
+\bibitem{dua2019uci}
+D.~Dua, C.~Graff, \href{http://archive.ics.uci.edu/ml}{Uci machine learning repository} (2019).
+\newline\urlprefix\url{http://archive.ics.uci.edu/ml}
+
+\bibitem{zhuang2011unsupervised}
+J.~Zhuang, I.~W. Tsang, S.~C. Hoi, Unsupervised multiple kernel learning, in: Proceedings of the 3rd Asian Conference on Machine Learning, PMLR, 2011, pp. 129--144.
+
+\bibitem{bergholm2018pennylane}
+V.~Bergholm, J.~Izaac, M.~Schuld, C.~Gogolin, M.~S. Alam, S.~Ahmed, J.~M. Arrazola, C.~Blank, A.~Delgado, S.~Jahangiri, et~al., Pennylane: Automatic differentiation of hybrid quantum-classical computations, arXiv preprint arXiv:1811.04968 (2018).
+
+\bibitem{demsar2006statistical}
+J.~Dem{\v{s}}ar, Statistical comparisons of classifiers over multiple data sets, The Journal of Machine Learning Research 7 (2006) 1--30.
+
+\bibitem{metz2022training}
+N.~Metz, Training quantum kernels for clustering algorithms, Master's thesis, Karlsruhe Institute of Technology (KIT) (2022).
+
+\end{thebibliography}

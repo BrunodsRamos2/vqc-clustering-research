@@ -12,3 +12,25 @@ wheels/
 # Results
 legacy/
 # mlruns/
+
+# paper
+overleaf-paper/
+paper_overleaf_updated.zip
+*.aux
+*.log
+*.out
+*.spl
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+paper_docs
+docs
+artigos
+.agents
+
+# Cache and scratch directories
+data_cache/
+scratch/
+.cache/
+

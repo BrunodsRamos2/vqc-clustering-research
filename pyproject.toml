@@ -13,5 +13,6 @@ dependencies = [
     "pennylane-lightning>=0.45.0",
     "pennylane-lightning-gpu>=0.45.0",
     "scikit-learn>=1.9.0",
+    "scikit-posthocs>=0.14.0",
     "torch>=2.12.1",
 ]

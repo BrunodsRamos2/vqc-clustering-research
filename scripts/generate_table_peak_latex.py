@@ -1,5 +1,6 @@
 """
-Script para exportar a Tabela de Pico (Max ARI) por dataset e modelo em formato LaTeX.
+Script para exportar a Tabela 5 (Peak Clustering Performance - Max ARI) por dataset e modelo em formato LaTeX.
+Calcula o pico de ARI atingido ao longo das N=30 inicializações estocásticas sob o protocolo não-supervisionado.
 Salva em paper/tables/table_peak_benchmark.tex.
 """
 
@@ -8,92 +9,106 @@ import pandas as pd
 import numpy as np
 
 def generate_table_peak_latex():
-    csv_path = os.path.join(os.path.dirname(__file__), '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_raw.csv')
-    df = pd.read_csv(csv_path)
+    base_dir = os.path.dirname(__file__)
+    csv_unsupervised = os.path.join(base_dir, '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_unsupervised.csv')
+    csv_raw = os.path.join(base_dir, '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_raw.csv')
 
-    # Selecionar melhor gamma por modelo e dataset com base em ARI médio
-    best_configs = df.groupby(['dataset', 'model', 'gamma'])['ari'].mean().reset_index()
-    idx_best = best_configs.groupby(['dataset', 'model'])['ari'].idxmax()
-    best_gammas = best_configs.loc[idx_best][['dataset', 'model', 'gamma']]
+    if os.path.exists(csv_unsupervised):
+        print(f"Carregando dados canônicos não-supervisionados de: {csv_unsupervised}")
+        df = pd.read_csv(csv_unsupervised)
+    else:
+        print(f"Aviso: {csv_unsupervised} não encontrado. Filtrando de {csv_raw}...")
+        df_raw = pd.read_csv(csv_raw)
+        df = df_raw[(df_raw['gamma'] == 10.0) | (df_raw['model'].isin(['kernel_kmeans', 'spectral_rbf', 'dbscan', 'spectral_knn']))]
 
-    df_best = pd.merge(df, best_gammas, on=['dataset', 'model', 'gamma'])
-
-    peak_ari = df_best.groupby(['dataset', 'model'])['ari'].max().unstack()
+    peak_ari = df.groupby(['dataset', 'model'])['ari'].max().unstack()
 
     model_order = [
-        ('kernel_kmeans', 'Kernel K-Means'),
-        ('spectral_knn', 'Spectral (KNN)'),
-        ('spectral_rbf', 'Spectral (RBF)'),
-        ('dbscan', 'DBSCAN'),
-        ('ukml_classical', 'UMKL (Class.)'),
-        ('quantum_euclidean', 'UQKL-Euc'),
-        ('uqvl_ka_geodesic', 'UQKL-Geo')
+        ('kernel_kmeans', r"\begin{tabular}[b]{@{}c@{}}\textbf{Kernel}\\\textbf{$K$-Means}\end{tabular}"),
+        ('spectral_knn', r"\begin{tabular}[b]{@{}c@{}}\textbf{Spectral}\\\textbf{(KNN)}\end{tabular}"),
+        ('spectral_rbf', r"\begin{tabular}[b]{@{}c@{}}\textbf{Spectral}\\\textbf{(RBF)}\end{tabular}"),
+        ('dbscan', r"\textbf{DBSCAN}"),
+        ('ukml_classical', r"\begin{tabular}[b]{@{}c@{}}\textbf{UMKL}\\\textbf{(Class.)}\end{tabular}"),
+        ('quantum_euclidean', r"\begin{tabular}[b]{@{}c@{}}\textbf{UQKL}\\\textbf{-Euc}\end{tabular}"),
+        ('uqvl_ka_geodesic', r"\begin{tabular}[b]{@{}c@{}}\textbf{UQKL}\\\textbf{-Geo}\end{tabular}")
     ]
 
-    synthetic_datasets = ['moons', 'circles', 'three_circles', 'pinwheel_2d', 'blobs', 'varied']
-    all_datasets = sorted(df['dataset'].unique(), key=lambda d: (d not in synthetic_datasets, d))
+    synthetic_datasets = ['blobs', 'circles', 'moons', 'pinwheel_2d', 'three_circles', 'varied']
+    real_datasets = ['breast_cancer', 'digits', 'ecoli', 'glass', 'ionosphere', 'iris', 'parkinsons', 'sonar', 'vehicle', 'wine']
 
     latex_lines = []
-    latex_lines.append(r"\begin{table*}[t!]")
+    latex_lines.append(r"\begin{table}[!htbp]")
     latex_lines.append(r"\centering")
-    latex_lines.append(r"\caption{Peak clustering performance ($\text{Max ARI}$) across the 16 benchmark datasets ($N=30$ independent runs per model). Bold indicates the highest peak score for each dataset.}")
+    latex_lines.append(r"\caption{Peak clustering performance ($\text{Max ARI}$) across the 16 benchmark datasets ($N=30$ independent runs per model) under strictly unsupervised heuristics. Bold indicates the highest peak score for each dataset.}")
     latex_lines.append(r"\label{tab:peak_benchmark_ari}")
     latex_lines.append(r"\small")
     latex_lines.append(r"\resizebox{\textwidth}{!}{%")
-    latex_lines.append(r"\begin{tabular}{l c c c c c c c}")
+    latex_lines.append(r"\setlength{\tabcolsep}{3.5pt}")
+    latex_lines.append(r"\begin{tabular}{@{} l c c c c c c c @{}}")
     latex_lines.append(r"\toprule")
-    latex_lines.append(r"\textbf{Dataset} & \textbf{Kernel K-Means} & \textbf{Spectral (KNN)} & \textbf{Spectral (RBF)} & \textbf{DBSCAN} & \textbf{UMKL (Class.)} & \textbf{UQKL-Euc} & \textbf{UQKL-Geo} \\")
+    
+    headers = [r"\textbf{Dataset}"] + [hdr for _, hdr in model_order]
+    latex_lines.append(" & ".join(headers) + r" \\")
     latex_lines.append(r"\midrule")
-    latex_lines.append(r"\multicolumn{8}{l}{\textit{\textbf{Synthetic Non-Linear Manifolds}}} \\")
+    latex_lines.append(r"\multicolumn{8}{@{}l}{\textit{\textbf{Synthetic Non-Linear Manifolds}}} \\")
 
+    all_datasets = synthetic_datasets + real_datasets
     for d in all_datasets:
         if d == 'breast_cancer':
             latex_lines.append(r"\midrule")
-            latex_lines.append(r"\multicolumn{8}{l}{\textit{\textbf{Real-World Benchmark Datasets}}} \\")
+            latex_lines.append(r"\multicolumn{8}{@{}l}{\textit{\textbf{Real-World Benchmark Datasets}}} \\")
+
         d_display = d.replace('_', ' ').title()
+        if d_display == 'Pinwheel 2D' or d_display == 'Pinwheel 2d':
+            d_display = 'Pinwheel 2D'
+
         row_vals = []
         max_val = max([peak_ari.loc[d, m_key] for m_key, _ in model_order])
+
         for m_key, _ in model_order:
             val = peak_ari.loc[d, m_key]
-            if abs(val - max_val) < 1e-4:
-                row_vals.append(f"\\textbf{{{val:.3f}}}")
+            if abs(val - max_val) < 1e-3:
+                val_str = f"\\textbf{{{val:.3f}}}"
             else:
-                row_vals.append(f"{val:.3f}")
+                val_str = f"{val:.3f}"
+            row_vals.append(val_str)
+
         latex_lines.append(f"{d_display} & " + " & ".join(row_vals) + r" \\")
 
+    # Linhas de Médias por Categoria
     latex_lines.append(r"\midrule")
-    # Médias Sintéticas
+    
+    # Synthetic Mean
     syn_means = [peak_ari.loc[synthetic_datasets, m_key].mean() for m_key, _ in model_order]
     max_syn = max(syn_means)
-    syn_row = [f"\\textbf{{{v:.3f}}}" if abs(v - max_syn) < 1e-4 else f"{v:.3f}" for v in syn_means]
-    latex_lines.append(r"\textbf{Synthetic Peak Mean} & " + " & ".join(syn_row) + r" \\")
+    syn_strs = [f"\\textbf{{{v:.3f}}}" if abs(v - max_syn) < 1e-3 else f"{v:.3f}" for v in syn_means]
+    latex_lines.append(r"\textbf{Synthetic Mean} & " + " & ".join(syn_strs) + r" \\")
 
-    # Médias Reais
-    real_datasets = [d for d in all_datasets if d not in synthetic_datasets]
+    # Real-World Mean
     real_means = [peak_ari.loc[real_datasets, m_key].mean() for m_key, _ in model_order]
     max_real = max(real_means)
-    real_row = [f"\\textbf{{{v:.3f}}}" if abs(v - max_real) < 1e-4 else f"{v:.3f}" for v in real_means]
-    latex_lines.append(r"\textbf{Real-World Peak Mean} & " + " & ".join(real_row) + r" \\")
+    real_strs = [f"\\textbf{{{v:.3f}}}" if abs(v - max_real) < 1e-3 else f"{v:.3f}" for v in real_means]
+    latex_lines.append(r"\textbf{Real-World Mean} & " + " & ".join(real_strs) + r" \\")
 
-    # Média Geral
-    overall_means = [peak_ari[m_key].mean() for m_key, _ in model_order]
-    max_all = max(overall_means)
-    all_row = [f"\\textbf{{{v:.3f}}}" if abs(v - max_all) < 1e-4 else f"{v:.3f}" for v in overall_means]
-    latex_lines.append(r"\textbf{Global Peak Mean} & " + " & ".join(all_row) + r" \\")
+    # Global Mean
+    glob_means = [peak_ari.loc[all_datasets, m_key].mean() for m_key, _ in model_order]
+    max_glob = max(glob_means)
+    glob_strs = [f"\\textbf{{{v:.3f}}}" if abs(v - max_glob) < 1e-3 else f"{v:.3f}" for v in glob_means]
+    latex_lines.append(r"\textbf{Global Mean} & " + " & ".join(glob_strs) + r" \\")
 
     latex_lines.append(r"\bottomrule")
     latex_lines.append(r"\end{tabular}%")
     latex_lines.append(r"}")
-    latex_lines.append(r"\end{table*}")
+    latex_lines.append(r"\end{table}")
 
-    table_code = "\n".join(latex_lines)
-    out_path = os.path.join(os.path.dirname(__file__), '..', 'paper', 'tables', 'table_peak_benchmark.tex')
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, 'w', encoding='utf-8') as f:
-        f.write(table_code)
+    latex_table = "\n".join(latex_lines)
+    out_tex_path = os.path.join(base_dir, '..', 'paper', 'tables', 'table_peak_benchmark.tex')
+    with open(out_tex_path, 'w', encoding='utf-8') as f:
+        f.write(latex_table)
 
-    print(f"Tabela de picos gerada com sucesso em: {out_path}")
-    return table_code
+    print(f"Tabela LaTeX de picos gerada com sucesso em: {out_tex_path}")
+    print(f"Peak Global Means: " + ", ".join([f"{k}: {v:.4f}" for (k, _), v in zip(model_order, glob_means)]))
+    return latex_table
 
 if __name__ == '__main__':
     generate_table_peak_latex()

@@ -24,8 +24,43 @@ from src.statistical_analysis import (
 from sklearn.cluster import SpectralClustering, KMeans, DBSCAN
 from sklearn.metrics.pairwise import rbf_kernel
 from sklearn.neighbors import NearestNeighbors
+from scipy.spatial.distance import pdist
 
-def run_quantum_model_instance(config, X_np, y_true, device, distance_metric='geodesic', gamma=1.0, model_name="VQC", verbose=False, use_dynamic_gamma=True):
+def compute_median_gamma(X_np):
+    """Calcula gamma = 1 / (2 * sigma^2) usando a Heurística da Mediana."""
+    dists = pdist(X_np, metric='euclidean')
+    median_dist = float(np.median(dists))
+    if median_dist <= 1e-7:
+        return 1.0
+    sigma = median_dist
+    return float(1.0 / (2.0 * (sigma ** 2)))
+
+def estimate_dbscan_eps(X_np, k=5):
+    """Estima o eps do DBSCAN pelo método do cotovelo (Knee/Elbow) na curva de distâncias ao k-ésimo vizinho."""
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X_np)
+    distances, _ = nbrs.kneighbors(X_np)
+    k_distances = np.sort(distances[:, -1])
+    n = len(k_distances)
+    p1 = np.array([0.0, k_distances[0]])
+    p2 = np.array([float(n - 1), k_distances[-1]])
+    
+    line_vec = p2 - p1
+    line_len = np.linalg.norm(line_vec)
+    if line_len <= 1e-7:
+        return 0.35
+    line_unitvec = line_vec / line_len
+    
+    points = np.column_stack([np.arange(n, dtype=float), k_distances])
+    vec_from_p1 = points - p1
+    scalar_proj = np.dot(vec_from_p1, line_unitvec)
+    proj_vec = np.outer(scalar_proj, line_unitvec)
+    dist_to_line = np.linalg.norm(vec_from_p1 - proj_vec, axis=1)
+    
+    knee_idx = int(np.argmax(dist_to_line))
+    knee_eps = float(k_distances[knee_idx])
+    return max(knee_eps, 0.05)
+
+def run_quantum_model_instance(config, X_np, y_true, device, distance_metric='geodesic', gamma=1.0, model_name="VQC", verbose=False):
     config.distance_metric = distance_metric
     config.gamma = gamma
     X_tensor = torch.tensor(X_np, device=device, dtype=torch.float32)
@@ -34,7 +69,7 @@ def run_quantum_model_instance(config, X_np, y_true, device, distance_metric='ge
     kernel_qnode = setup_quantum_model(config)
     weights, history, K_tensor = train_model(
         config, X_tensor, M_tensor, D_tensor, kernel_qnode, device,
-        model_name=model_name, verbose=verbose, use_dynamic_gamma=use_dynamic_gamma
+        model_name=model_name, verbose=verbose
     )
     K_opt = K_tensor.cpu().numpy()
     
@@ -53,15 +88,14 @@ def main(cli_args=None):
     parser = argparse.ArgumentParser(description="Pipeline de Benchmark Estatístico e Sensibilidade a Gamma")
     parser.add_argument("--n-runs", type=int, default=json_defaults.get("n_runs", 10), help="Número de execuções independentes")
     parser.add_argument("--n-samples", type=int, default=json_defaults.get("n_samples", 200), help="Número de pontos por dataset")
-    parser.add_argument("--gammas", nargs="+", type=float, default=json_defaults.get("gammas", [0.001, 0.01, 0.1, 1.0]), help="Grade de gammas")
-    parser.add_argument("--use-dynamic-gamma", action="store_true", default=json_defaults.get("use_dynamic_gamma", False), help="Usa GradNorm")
+    parser.add_argument("--gammas", nargs="+", type=float, default=json_defaults.get("gammas", [10.0]), help="Grade de gammas (padrão não-supervisionado: 10.0)")
     parser.add_argument("--patience", type=int, default=json_defaults.get("patience", 10), help="Paciência do Early Stopping")
     parser.add_argument("--min-delta", type=float, default=json_defaults.get("min_delta", 0.0001), help="Melhoria mínima da perda para o Early Stopping")
     parser.add_argument("--disable-early-stopping", action="store_true", default=False, help="Desativa o Early Stopping")
     parser.add_argument("--datasets", nargs="+", default=list(get_dataset_specs().keys()), help="Lista de datasets")
     parser.add_argument("--epochs", type=int, default=json_defaults.get("epochs", 100), help="Número de épocas de treinamento por modelo")
     parser.add_argument("--layers", type=int, default=json_defaults.get("layers", 10), help="Número de camadas (L) do circuito VQC")
-    parser.add_argument("--models", nargs="+", default=["all"], help="Lista de modelos para rodar: k_means, spectral_knn, spectral_rbf, dbscan, ukml_classical, quantum_euclidean, uqvl_ka_geodesic, ou 'all'")
+    parser.add_argument("--models", nargs="+", default=["all"], help="Lista de modelos para rodar: kernel_kmeans, spectral_knn, spectral_rbf, dbscan, ukml_classical, quantum_euclidean, uqvl_ka_geodesic, ou 'all'")
     parser.add_argument("--verbose-quantum", action="store_true", default=json_defaults.get("verbose_quantum", False), help="Mostra progresso interno de épocas do VQC")
     parser.add_argument("--output-dir", type=str, default=json_defaults.get("output_dir", "results/statistical_benchmark"), help="Diretório de saída")
     args = parser.parse_args(cli_args)
@@ -80,11 +114,11 @@ def main(cli_args=None):
     raw_results = []
     
     total_ds = len(args.datasets)
-    gamma_mode_str = "GradNorm Adaptativo (Tempo Reduzido em 4x)" if args.use_dynamic_gamma else f"Grid Search: {args.gammas}"
+    gamma_mode_str = f"Gammas: {args.gammas}"
     print("=" * 80)
     print(f"  BENCHMARK ESTATÍSTICO DE CLUSTERING (N = {args.n_runs} Rodadas por Modelo)")
     print(f"  Datasets ({total_ds}): {', '.join(args.datasets)}")
-    print(f"  Camadas VQC: L={args.layers} | Épocas VQC: {args.epochs} | Gamma: {gamma_mode_str}")
+    print(f"  Camadas VQC: L={args.layers} | Épocas VQC: {args.epochs} | {gamma_mode_str}")
     print("=" * 80)
     
     for ds_idx, dataset in enumerate(args.datasets, start=1):
@@ -125,20 +159,19 @@ def main(cli_args=None):
             
             X_np, y_true, _ = load_data(config)
             
-            # 1. Kernel K-Means (RBF Kernel com Grid Search de gammas)
+            # 1. Kernel K-Means (RBF Kernel com Heurística da Mediana)
             if should_run('kernel_kmeans'):
                 t0 = time.time()
-                for g in args.gammas:
-                    K_rbf = rbf_kernel(X_np, gamma=g)
-                    kkm = KMeans(n_clusters=config.n_clusters, random_state=seed, n_init=10)
-                    labels_kkm = kkm.fit_predict(K_rbf)
-                    m_kkm = evaluate_metrics(X_np, labels_kkm, y_true=y_true)
-                    dt = time.time() - t0
-                    m_kkm.update({'time': dt, 'model': 'kernel_kmeans', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g, 'final_gamma': g})
-                    raw_results.append(m_kkm)
-                    print(f"      - Kernel KMeans (gamma={g:5.2f}) | ARI: {m_kkm['ari']:.4f} | NMI: {m_kkm['nmi']:.4f} | ({dt:.2f}s)")
-                    check_update_rep(f'Kernel KMeans (g={g})', labels_kkm, K_rbf, m_kkm['ari'])
-                    check_update_rep('Kernel KMeans', labels_kkm, K_rbf, m_kkm['ari'])
+                g_med = compute_median_gamma(X_np)
+                K_rbf = rbf_kernel(X_np, gamma=g_med)
+                kkm = KMeans(n_clusters=config.n_clusters, random_state=seed, n_init=10)
+                labels_kkm = kkm.fit_predict(K_rbf)
+                m_kkm = evaluate_metrics(X_np, labels_kkm, y_true=y_true)
+                dt = time.time() - t0
+                m_kkm.update({'time': dt, 'model': 'kernel_kmeans', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g_med, 'final_gamma': g_med})
+                raw_results.append(m_kkm)
+                print(f"      - Kernel KMeans (gamma_med={g_med:6.4f}) | ARI: {m_kkm['ari']:.4f} | NMI: {m_kkm['nmi']:.4f} | ({dt:.2f}s)")
+                check_update_rep('Kernel KMeans', labels_kkm, K_rbf, m_kkm['ari'])
             
             # 2. Spectral Clustering KNN Clássico (k fixado em b_neighbors para equivalência estrutural com UQVL-KA)
             if should_run('spectral_knn'):
@@ -158,96 +191,40 @@ def main(cli_args=None):
                 print(f"      - Spectral KNN (k={k_val:2d})          | ARI: {m_knn['ari']:.4f} | NMI: {m_knn['nmi']:.4f} | ({dt:.2f}s)")
                 check_update_rep('Spectral KNN', labels_knn, None, m_knn['ari'])
 
-            # 3. Spectral Clustering RBF Clássico (Grid Search sobre args.gammas)
+            # 3. Spectral Clustering RBF Clássico (Heurística da Mediana)
             if should_run('spectral_rbf'):
                 t0 = time.time()
-                for g in args.gammas:
-                    sc_rbf = SpectralClustering(
-                        n_clusters=config.n_clusters,
-                        affinity='rbf',
-                        gamma=g,
-                        random_state=seed
-                    )
-                    labels_rbf = sc_rbf.fit_predict(X_np)
-                    m_rbf = evaluate_metrics(X_np, labels_rbf, y_true=y_true)
-                    dt = time.time() - t0
-                    m_rbf.update({'time': dt, 'model': 'spectral_rbf', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g, 'final_gamma': g})
-                    raw_results.append(m_rbf)
-                    print(f"      - Spectral RBF (gamma={g:5.2f})   | ARI: {m_rbf['ari']:.4f} | NMI: {m_rbf['nmi']:.4f} | ({dt:.2f}s)")
-                    check_update_rep(f'Spectral RBF (g={g})', labels_rbf, None, m_rbf['ari'])
-                    check_update_rep('Spectral RBF', labels_rbf, None, m_rbf['ari'])
+                g_med = compute_median_gamma(X_np)
+                sc_rbf = SpectralClustering(
+                    n_clusters=config.n_clusters,
+                    affinity='rbf',
+                    gamma=g_med,
+                    random_state=seed
+                )
+                labels_rbf = sc_rbf.fit_predict(X_np)
+                m_rbf = evaluate_metrics(X_np, labels_rbf, y_true=y_true)
+                dt = time.time() - t0
+                m_rbf.update({'time': dt, 'model': 'spectral_rbf', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g_med, 'final_gamma': g_med})
+                raw_results.append(m_rbf)
+                print(f"      - Spectral RBF (gamma_med={g_med:6.4f})   | ARI: {m_rbf['ari']:.4f} | NMI: {m_rbf['nmi']:.4f} | ({dt:.2f}s)")
+                check_update_rep('Spectral RBF', labels_rbf, None, m_rbf['ari'])
 
-            # 4. DBSCAN Clássico (Grid Search sobre grade de eps)
+            # 4. DBSCAN Clássico (Heurística do Cotovelo no 5-NN distance graph)
             if should_run('dbscan'):
                 t0 = time.time()
-                dbscan_eps_grid = [0.15, 0.25, 0.35, 0.5, 0.7, 1.0]
-                for eps_val in dbscan_eps_grid:
-                    db = DBSCAN(eps=eps_val, min_samples=3)
-                    labels_db = db.fit_predict(X_np)
-                    m_db = evaluate_metrics(X_np, labels_db, y_true=y_true)
-                    dt = time.time() - t0
-                    m_db.update({'time': dt, 'model': 'dbscan', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': eps_val, 'final_gamma': eps_val})
-                    raw_results.append(m_db)
-                    n_found = len(set(labels_db)) - (1 if -1 in labels_db else 0)
-                    print(f"      - DBSCAN (eps={eps_val:4.2f})        | ARI: {m_db['ari']:.4f} | NMI: {m_db['nmi']:.4f} | ({dt:.2f}s, {n_found} cl)")
-                    check_update_rep(f'DBSCAN (eps={eps_val})', labels_db, None, m_db['ari'])
-                    check_update_rep('DBSCAN', labels_db, None, m_db['ari'])
+                eps_knee = estimate_dbscan_eps(X_np, k=config.b_neighbors)
+                db = DBSCAN(eps=eps_knee, min_samples=3)
+                labels_db = db.fit_predict(X_np)
+                m_db = evaluate_metrics(X_np, labels_db, y_true=y_true)
+                dt = time.time() - t0
+                m_db.update({'time': dt, 'model': 'dbscan', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': eps_knee, 'final_gamma': eps_knee})
+                raw_results.append(m_db)
+                n_found = len(set(labels_db)) - (1 if -1 in labels_db else 0)
+                print(f"      - DBSCAN (eps_knee={eps_knee:6.4f})      | ARI: {m_db['ari']:.4f} | NMI: {m_db['nmi']:.4f} | ({dt:.2f}s, {n_found} cl)")
+                check_update_rep('DBSCAN', labels_db, None, m_db['ari'])
 
-            if args.use_dynamic_gamma:
-                # MODO DINÂMICO (GradNorm Adaptive Gamma) — 1 única passagem por modelo!
-                print(f"\n    • [Avaliação com Gamma Adaptativo (GradNorm)]")
-                
-                # 5. UKML Clássico Original (Zhuang et al., 2011)
-                if should_run('ukml_classical'):
-                    t0 = time.time()
-                    labels_c, K_c, _, _ = train_classical_ukml(
-                        X_np, n_clusters=config.n_clusters, b_neighbors=config.b_neighbors,
-                        gamma_dist=0.1, epochs=config.epochs, seed=seed
-                    )
-                    m_c = evaluate_metrics(X_np, labels_c, y_true=y_true)
-                    dt = time.time() - t0
-                    m_c.update({'time': dt, 'model': 'ukml_classical', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': 0.1, 'final_gamma': 0.1})
-                    raw_results.append(m_c)
-                    all_kernels_c.append(K_c)
-                    print(f"      - UKML Clássico (Zhuang)  | ARI: {m_c['ari']:.4f} | NMI: {m_c['nmi']:.4f} | ({dt:.2f}s)")
-                    check_update_rep('UKML Clássico', labels_c, K_c, m_c['ari'])
-
-                # 6. UKML Quântico Euclidiano
-                if should_run('quantum_euclidean'):
-                    t0 = time.time()
-                    m_qe, K_qe, labels_qe = run_quantum_model_instance(
-                        config, X_np, y_true, device, distance_metric='euclidean', gamma=1.0,
-                        model_name="VQC Euclidiano", verbose=args.verbose_quantum, use_dynamic_gamma=True
-                    )
-                    dt = time.time() - t0
-                    m_qe.update({'time': dt, 'model': 'quantum_euclidean', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': m_qe.get('final_gamma', 1.0)})
-                    raw_results.append(m_qe)
-                    all_kernels_qe.append(K_qe)
-                    ep_qe = m_qe.get('stopped_epoch', config.epochs)
-                    es_qe_str = f" [EarlyStop: época {ep_qe}/{config.epochs}]" if ep_qe < config.epochs else f" [épocas: {config.epochs}]"
-                    print(f"      - UKML Quântico Euclidiano| ARI: {m_qe['ari']:.4f} | NMI: {m_qe['nmi']:.4f}{es_qe_str} | gamma: {m_qe['final_gamma']:.4f} | ({dt:.2f}s)")
-                    check_update_rep('VQC Euclidiano', labels_qe, K_qe, m_qe['ari'])
-
-                # 7. UQVL-KA Quântico Geodésico (Nosso Modelo Adaptativo)
-                if should_run('uqvl_ka_geodesic'):
-                    t0 = time.time()
-                    m_qg, K_qg, labels_qg = run_quantum_model_instance(
-                        config, X_np, y_true, device, distance_metric='geodesic', gamma=1.0,
-                        model_name="UQVL-KA Geodésico", verbose=args.verbose_quantum, use_dynamic_gamma=True
-                    )
-                    dt = time.time() - t0
-                    m_qg.update({'time': dt, 'model': 'uqvl_ka_geodesic', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': m_qg.get('final_gamma', 1.0)})
-                    raw_results.append(m_qg)
-                    all_kernels_qg.append(K_qg)
-                    ep_qg = m_qg.get('stopped_epoch', config.epochs)
-                    es_qg_str = f" [EarlyStop: época {ep_qg}/{config.epochs}]" if ep_qg < config.epochs else f" [épocas: {config.epochs}]"
-                    print(f"      - UQVL-KA Quântico Geodês. | ARI: {m_qg['ari']:.4f} | NMI: {m_qg['nmi']:.4f}{es_qg_str} | gamma: {m_qg['final_gamma']:.4f} | ({dt:.2f}s)")
-                    check_update_rep('UQVL-KA Geodésico', labels_qg, K_qg, m_qg['ari'])
-
-            else:
-                # MODO GRID SEARCH (Iteração sobre a grade de gammas)
+                # Modelos com penalidade gamma (UMKL e VQCs)
                 for g in args.gammas:
-                    print(f"\n    • [Avaliação com gamma = {g}]")
                     # 5. UKML Clássico Original (Zhuang et al., 2011)
                     if should_run('ukml_classical'):
                         t0 = time.time()
@@ -260,7 +237,7 @@ def main(cli_args=None):
                         m_c.update({'time': dt, 'model': 'ukml_classical', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g, 'final_gamma': g})
                         raw_results.append(m_c)
                         all_kernels_c.append(K_c)
-                        print(f"      - UKML Clássico (Zhuang)  | ARI: {m_c['ari']:.4f} | NMI: {m_c['nmi']:.4f} | ({dt:.2f}s)")
+                        print(f"      - UKML Clássico (g={g})    | ARI: {m_c['ari']:.4f} | NMI: {m_c['nmi']:.4f} | ({dt:.2f}s)")
                         check_update_rep('UKML Clássico', labels_c, K_c, m_c['ari'])
                     
                     # 6. UKML Quântico Euclidiano
@@ -268,7 +245,7 @@ def main(cli_args=None):
                         t0 = time.time()
                         m_qe, K_qe, labels_qe = run_quantum_model_instance(
                             config, X_np, y_true, device, distance_metric='euclidean', gamma=g,
-                            model_name=f"VQC Euclidiano (g={g})", verbose=args.verbose_quantum, use_dynamic_gamma=False
+                            model_name=f"VQC Euclidiano (g={g})", verbose=args.verbose_quantum
                         )
                         dt = time.time() - t0
                         m_qe.update({'time': dt, 'model': 'quantum_euclidean', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g})
@@ -284,7 +261,7 @@ def main(cli_args=None):
                         t0 = time.time()
                         m_qg, K_qg, labels_qg = run_quantum_model_instance(
                             config, X_np, y_true, device, distance_metric='geodesic', gamma=g,
-                            model_name=f"UQVL-KA Geodésico (g={g})", verbose=args.verbose_quantum, use_dynamic_gamma=False
+                            model_name=f"UQVL-KA Geodésico (g={g})", verbose=args.verbose_quantum
                         )
                         dt = time.time() - t0
                         m_qg.update({'time': dt, 'model': 'uqvl_ka_geodesic', 'dataset': dataset, 'run': run_idx, 'seed': seed, 'gamma': g})

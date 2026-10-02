@@ -1,83 +1,230 @@
-\providecommand{\methodname}{UQVL-KA}
+\providecommand{\methodname}{UQKL}
+\providecommand{\methodeuc}{UQKL-Euc}
+\providecommand{\methodgeo}{UQKL-Geo}
 
 \section{Proposed Methodology: \methodname}
 \label{sec:methodology}
 
-The proposed \methodname\ framework relies on a hybrid quantum-classical architecture designed to optimize a quantum similarity metric without supervision. The process is divided into topological skeleton extraction, quantum state preparation, dual-loss optimization, and downstream spectral clustering.
+The proposed \methodname\ (\textit{Unsupervised Quantum Kernel Learning}) framework addresses the fundamental challenge of unsupervised manifold clustering by learning an adaptive variational quantum kernel without requiring external class labels. This section presents the formal mathematical foundation of \methodname, detailing the topological skeleton extraction, quantum feature map embedding, continuous dual-loss optimization, and downstream spectral partitioning.
 
-\subsection{Topological Classical Skeleton}
-Before engaging the quantum circuit, we extract the intrinsic geometry of the dataset $X \in \mathbb{R}^{N \times D}$. First, a $k$-Nearest Neighbors ($k$-NN) adjacency graph $D \in \{0, 1\}^{N \times N}$ is constructed to capture local topology. Subsequently, a global geodesic distance matrix $M \in \mathbb{R}^{N \times N}$ is computed using Dijkstra's shortest-path algorithm traversing exclusively over the edges of $D$. To ensure scale-invariance during optimization across diverse datasets, $M$ is normalized to $M_{scaled} \in [0, 1]$:
+\subsection{Problem Formulation and Overview of the UQKL Framework}
+\label{subsec:problem_formulation}
+
+Let $\mathbf{X} = \{\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_N\} \subset \mathbb{R}^D$ denote an unlabeled dataset of $N$ classical samples embedded in a $D$-dimensional real vector space. The goal of unsupervised clustering is to partition $\mathbf{X}$ into $K$ disjoint clusters $\mathcal{C} = \{C_1, C_2, \dots, C_K\}$ such that intra-cluster data points share high similarity while inter-cluster samples are distinctly separated. When data lie on non-linear, non-convex manifolds (such as concentric circles or interlocking spirals), standard Euclidean spatial metrics fail because straight-line distances cut across empty ambient space, inducing artificial connections between disconnected topological branches.
+
+While Variational Quantum Circuits (VQCs) can project classical data into high-dimensional Hilbert spaces, unsupervised VQC training has historically been impeded by non-differentiable or step-like loss surfaces when evaluating discrete internal indices (e.g., DBI or CHI) \cite{metz2022training}. To resolve this fundamental limitation, \methodname\ adapts the continuous dual-loss framework from Unsupervised Multiple Kernel Learning (UMKL) \cite{zhuang2011unsupervised}, formulating an analytically differentiable training mechanism for variational quantum feature maps.
+
+As illustrated in the conceptual workflow, \methodname\ operates across four sequential stages:
+\begin{enumerate}
+    \item \textbf{Stage 1 (Classical Topological Skeleton Extraction):} Extract local and global manifold structure by constructing three shared classical matrices from a $k$-Nearest Neighbors ($k$-NN) graph: the symmetric binary adjacency indicator matrix $D \in \{0, 1\}^{N \times N}$ for local neighborhood masking, the scale-normalized geodesic shortest-path distance matrix $\bar{M}_{\text{geo}}$ for \methodgeo, and the scale-normalized straight-line Euclidean distance matrix $\bar{M}_{\text{euc}}$ for \methodeuc.
+    \item \textbf{Stage 2 (Quantum State Embedding):} Map scaled classical coordinates into an $n$-qubit Hilbert space via a layered hardware-efficient variational ansatz $U(\mathbf{x}, \theta)$, yielding pairwise quantum state fidelities $K_\theta(\mathbf{x}_i, \mathbf{x}_j)$.
+    \item \textbf{Stage 3 (Continuous Dual Topological Training):} Optimize variational parameters $\theta$ by co-minimizing a local convex reconstruction error ($J_{\text{rec}}$) and a global metric distortion penalty ($J_{\text{dist}}$) via exact parameter-shift gradients.
+    \item \textbf{Stage 4 (Spectral Partitioning):} Construct the normalized graph Laplacian from the optimized quantum kernel matrix $K_{\theta^*}$ and extract discrete cluster assignments $\hat{y}$ in the spectral domain.
+\end{enumerate}
+
+\subsection{Classical Topological Skeleton Extraction}
+\label{subsec:topological_skeleton}
+
+Before engaging the quantum circuit, \methodname\ extracts the intrinsic underlying geometry of the classical data $\mathbf{X}$ by constructing a shared topological graph skeleton.
+
+First, an undirected $k$-Nearest Neighbors ($k$-NN) adjacency graph $G = (V, E)$ is constructed over $\mathbf{X}$ using a fixed neighborhood size $b_{\text{neighbors}} = 5$. The vertex set $V = \{\mathbf{x}_1, \dots, \mathbf{x}_N\}$ corresponds to the sample points, and an edge $(i, j) \in E$ is formed if $\mathbf{x}_j$ belongs to the $k$-nearest neighbors of $\mathbf{x}_i$ under Euclidean distance, or vice versa. The graph topology is encoded in a symmetric binary indicator matrix $D \in \{0, 1\}^{N \times N}$:
 \begin{equation}
-    M_{scaled} = \frac{M}{\max(M) + \epsilon}
+    D_{ij} = 
+    \begin{cases} 
+    1, & \text{if } (i, j) \in E, \\
+    0, & \text{otherwise.}
+    \end{cases}
 \end{equation}
+
+To evaluate global spatial relationships without assuming global Euclidean convexity, we compute pairwise distances along the graph manifold. For \methodgeo, global metric distances are defined by geodesic shortest-path distances traversing exclusively over the edges of $G$:
+\begin{equation}
+    M_{\text{geo}, ij} = [d_G(\mathbf{x}_i, \mathbf{x}_j)]^2,
+\end{equation}
+where $d_G(\mathbf{x}_i, \mathbf{x}_j)$ is evaluated using Dijkstra's shortest path algorithm with edge weights given by Euclidean lengths $\|\mathbf{x}_i - \mathbf{x}_j\|_2$. For disconnected graph components, the distance is set to a finite upper bound $d_G(\mathbf{x}_i, \mathbf{x}_j) = 2 \cdot \max(d_{\text{finite}})$, ensuring numerical stability.
+
+For comparative evaluation, the Euclidean baseline counterpart (\methodeuc) employs straight-line Euclidean matrix entries:
+\begin{equation}
+    M_{\text{euc}, ij} = \|\mathbf{x}_i - \mathbf{x}_j\|_2^2.
+\end{equation}
+
+To ensure scale invariance during optimization across heterogeneous datasets, the global distance matrix $M \in \{M_{\text{geo}}, M_{\text{euc}}\}$ is scaled to the compact unit interval $\bar{M} \in [0, 1]^{N \times N}$ via affine normalization:
+\begin{equation}
+    \bar{M}_{ij} = \frac{M_{ij}}{\max_{a,b} M_{ab} + \epsilon},
+\end{equation}
+where $\epsilon = 10^{-12}$ prevents division by zero. This scale-normalized matrix $\bar{M}$ serves as the target metric tensor during variational quantum optimization.
 
 \subsection{Quantum Feature Map and Ansatz Architecture}
-Classical data points $\mathbf{x}_i$ are embedded into a quantum Hilbert space using a parameterized Variational Quantum Circuit $U(\theta, \mathbf{x})$. To maximize expressivity, we employ a deep ansatz with $L=15$ layers. Each layer consists of parameterized single-qubit rotations $RY(\theta_{l,i,0} \cdot x_{i} + \theta_{l,i,1})$ and $RZ(\theta_{l,i,2} \cdot x_{i})$, followed by a ring of $CNOT$ gates to induce maximal entanglement. The corresponding quantum state is:
+\label{subsec:quantum_ansatz}
+
+Classical data points $\mathbf{x}_i \in \mathbb{R}^n$ (scaled to $[0, \pi]$) are mapped into an $n$-qubit Hilbert space $\mathcal{H} = (\mathbb{C}^2)^{\otimes n}$ via a parameterized Variational Quantum Circuit (VQC) $U(\mathbf{x}, \theta)$. 
+
+To achieve high expressivity while remaining hardware-efficient for Near-Term Intermediate-Scale Quantum (NISQ) architectures, we employ a layered rotational ansatz with a periodic entangling ring. The unitary operator $U(\mathbf{x}, \theta)$ consists of $L=10$ repeating layers:
 \begin{equation}
-    |\psi(\mathbf{x}_i, \theta)\rangle = U(\theta, \mathbf{x}_i) |0\rangle^{\otimes n}
+    U(\mathbf{x}, \theta) = \prod_{l=1}^L U^{(l)}(\mathbf{x}, \theta^{(l)}),
 \end{equation}
-The quantum similarity (kernel matrix) between any two points is measured via the transition fidelity \cite{schuld2019quantum}:
+where each layer $l \in \{1, \dots, L\}$ applies single-qubit data-encoding rotations followed by entangling Controlled-NOT (CNOT) gates.
+
+For each qubit $i \in \{0, \dots, n-1\}$ in layer $l$, single-qubit rotations encode feature $x_i$ through trainable linear transformations:
+\begin{align}
+    \phi_{RY, l, i} &= w_{l, i, 0} \cdot x_i + w_{l, i, 1}, \\
+    \phi_{RZ, l, i} &= w_{l, i, 2} \cdot x_i,
+\end{align}
+where $\mathbf{w}_{l, i} = (w_{l, i, 0}, w_{l, i, 1}, w_{l, i, 2}) \in \mathbb{R}^3$ are trainable parameters. The single-qubit rotation operator is given by:
 \begin{equation}
-    K_\theta(\mathbf{x}_i, \mathbf{x}_j) = \left| \langle \psi(\mathbf{x}_i, \theta) | \psi(\mathbf{x}_j, \theta) \rangle \right|^2
+    R_{YZ}(\mathbf{x}_i, \mathbf{w}_{l, i}) = R_Z(\phi_{RZ, l, i}) \, R_Y(\phi_{RY, l, i}),
+\end{equation}
+with standard Pauli rotation generators $R_Y(\phi) = \exp(-i \phi \sigma_y / 2)$ and $R_Z(\phi) = \exp(-i \phi \sigma_z / 2)$.
+
+Following single-qubit rotations, maximal multi-qubit entanglement is induced through a circular CNOT ring:
+\begin{equation}
+    U_{\text{ent}}^{(l)} = \prod_{i=0}^{n-1} \text{CNOT}_{i, (i+1) \pmod n}.
 \end{equation}
 
-\subsection{Dual Topological Loss Function}
-The core innovation of \methodname\ is the unsupervised optimization of the variational parameters $\theta$. The cost function is a balanced combination of a local reconstruction error ($J_{rec}$) and a global geodesic distortion penalty ($J_{dist}$):
+Across the full circuit depth $L=10$, the total number of trainable parameters is $|\theta| = 3 \times n \times L = 30n$. The quantum state preparation maps the initial zero state $|0\rangle^{\otimes n}$ to the parameterized state vector:
 \begin{equation}
-    J_{total}(\theta) = J_{rec}(\theta) + \gamma \cdot J_{dist}(\theta)
-\end{equation}
-The local reconstruction loss forces the quantum kernel to perfectly map each point as a linear combination of its $k$-NN topological neighbors \cite{roweis2000nonlinear}:
-\begin{equation}
-    J_{rec}(\theta) = \frac{1}{N} \sum_{i=1}^N \left\| \mathbf{x}_i - \sum_{j=1}^N \tilde{K}_{i,j}(\theta) \mathbf{x}_j \right\|_2^2
-\end{equation}
-where $\tilde{K}_{i,j}$ is the normalized masked quantum affinity. 
-The global distortion loss acts as a repulsive force in the Hilbert space, pushing apart points that have high geodesic distance on the classical manifold:
-\begin{equation}
-    J_{dist}(\theta) = \frac{1}{N^2} \sum_{i=1}^N \sum_{j=1}^N K_\theta(\mathbf{x}_i, \mathbf{x}_j) \cdot M_{scaled; i,j}
+    |\psi(\mathbf{x}_i, \theta)\rangle = U(\mathbf{x}_i, \theta) |0\rangle^{\otimes n}.
 \end{equation}
 
-The gradients $\nabla_\theta J_{total}$ are evaluated using automatic differentiation via the parameter-shift rule \cite{schuld2019evaluating}, and the weights $\theta$ are updated using the Adam optimizer.
+The pairwise quantum kernel (affinity matrix) $K_\theta \in [0, 1]^{N \times N}$ between samples $\mathbf{x}_i$ and $\mathbf{x}_j$ is evaluated via the quantum state transition fidelity \cite{schuld2019quantum}:
+\begin{equation}
+    K_\theta(\mathbf{x}_i, \mathbf{x}_j) = \left| \langle \psi(\mathbf{x}_i, \theta) | \psi(\mathbf{x}_j, \theta) \rangle \right|^2 = \left| \langle 0^{\otimes n} | U^\dagger(\mathbf{x}_j, \theta) U(\mathbf{x}_i, \theta) | 0^{\otimes n} \rangle \right|^2.
+    \label{eq:quantum_fidelity}
+\end{equation}
 
-\subsection{Downstream Spectral Clustering}
-Upon convergence, the optimized quantum kernel matrix $K_{\theta^*}$ is supplied to the standard Spectral Clustering algorithm \cite{von2007tutorial}. By computing the normalized graph Laplacian of $K_{\theta^*}$, we project the data into a linear eigenspace and apply K-Means to extract the final discrete cluster assignments $\hat{y}$.
+\subsection{Continuous Dual Topological Loss Function}
+\label{subsec:dual_loss}
+
+Unsupervised training of variational quantum circuits has previously suffered from zero-gradient optimization plateaus when attempting to minimize discrete clustering validation indices (such as DBI or CHI), which produce step-like loss surfaces with vanishing analytical gradients \cite{metz2022training}. 
+
+To overcome this limitation, \methodname\ adapts the continuous dual-loss objective framework originally introduced by Zhuang et al. \cite{zhuang2011unsupervised} in the context of classical Unsupervised Multiple Kernel Learning (UMKL). While classical UMKL optimizes a convex linear combination of static pre-defined RBF kernels over a simplex, \methodname\ reformulates this dual objective to optimize the continuous variational parameters $\theta$ of a parameterized quantum feature map $U(\mathbf{x}, \theta)$. The total cost function balances localized topological reconstruction against global metric alignment:
+\begin{equation}
+    J_{\text{total}}(\theta) = J_{\text{rec}}(\theta) + \gamma \cdot J_{\text{dist}}(\theta),
+    \label{eq:total_loss}
+\end{equation}
+where $J_{\text{rec}}(\theta)$ measures local topological reconstruction error, $J_{\text{dist}}(\theta)$ enforces global metric alignment, and $\gamma \ge 0$ is a scalar hyperparameter controlling the distortion penalty trade-off. In our empirical evaluation, $\gamma$ is fixed \textit{a priori} at $\gamma = 10.0$ across all benchmark domains, supported by the asymptotic stability analysis in Section~\ref{subsec:sensitivity_ablation}.
+
+\subsubsection{Local Topological Reconstruction Loss ($J_{\text{rec}}$)}
+Following the topological reconstruction principle of Locally Linear Embedding (LLE) \cite{roweis2000nonlinear} and UMKL \cite{zhuang2011unsupervised}, the local reconstruction loss forces each sample $\mathbf{x}_i$ in the classical feature space to be reconstructed as a linear combination of its $k$-nearest topological neighbors, weighted by normalized quantum kernel affinities:
+\begin{equation}
+    J_{\text{rec}}(\theta) = \frac{1}{N} \sum_{i=1}^N \left\| \mathbf{x}_i - \sum_{j=1}^N \tilde{K}_{ij}(\theta) \mathbf{x}_j \right\|_2^2,
+    \label{eq:local_reconstruction}
+\end{equation}
+where $\tilde{K}_{ij}(\theta)$ is the affine-normalized masked quantum affinity matrix. To isolate local neighborhood connections, $K_\theta$ is masked by the topological indicator matrix $D$:
+\begin{equation}
+    K_{\text{masked}, ij}(\theta) = K_\theta(\mathbf{x}_i, \mathbf{x}_j) \cdot D_{ij}.
+\end{equation}
+To ensure convex combination constraints ($\sum_{j} \tilde{K}_{ij} = 1$), masked affinities are row-normalized via a softmax operator with scaling parameter $\beta > 0$:
+\begin{equation}
+    \tilde{K}_{ij}(\theta) = \frac{D_{ij} \exp(\beta K_\theta(\mathbf{x}_i, \mathbf{x}_j))}{\sum_{m=1}^N D_{im} \exp(\beta K_\theta(\mathbf{x}_i, \mathbf{x}_m)) + \epsilon}.
+\end{equation}
+This local cost forces the VQC to learn parameter configurations $\theta$ that preserve local coordinate relationships along adjacent manifold patches \cite{roweis2000nonlinear, zhuang2011unsupervised}.
+
+\subsubsection{Global Metric Distortion Loss ($J_{\text{dist}}$)}
+While $J_{\text{rec}}$ preserves local topology, local constraints alone are vulnerable to global manifold collapsing. The global distortion loss $J_{\text{dist}}$ \cite{zhuang2011unsupervised} penalizes discrepancies between quantum Hilbert-space fidelities and global classical manifold distances:
+\begin{equation}
+    J_{\text{dist}}(\theta) = \frac{1}{N^2} \sum_{i=1}^N \sum_{j=1}^N K_\theta(\mathbf{x}_i, \mathbf{x}_j) \cdot \bar{M}_{ij},
+    \label{eq:global_distortion}
+\end{equation}
+where $\bar{M}_{ij} \in [0, 1]$ is the scale-normalized global distance matrix from Section~\ref{subsec:topological_skeleton}. 
+
+Because $K_\theta(\mathbf{x}_i, \mathbf{x}_j) \in [0, 1]$ represents quantum state transition fidelity (where $1$ denotes identical quantum states and $0$ denotes orthogonal states), multiplying $K_\theta$ by $\bar{M}_{ij}$ exerts a strong repulsive force: sample pairs with large global distances ($\bar{M}_{ij} \to 1$) incur high penalty if their quantum states remain overlapping ($K_\theta > 0$). 
+
+For \methodgeo, substituting $\bar{M} = \bar{M}_{\text{geo}}$ extends the classical UMKL formulation by enforcing geodesic shortest-path repulsion across the graph manifold, preventing spatial shortcuts across non-convex voids. For \methodeuc, substituting $\bar{M} = \bar{M}_{\text{euc}}$ enforces straight-line Euclidean repulsion.
+
+\subsection{Differentiable Quantum Optimization and Parameter-Shift Rule}
+\label{subsec:quantum_optimization}
+
+To optimize the variational parameters $\theta \in \mathbb{R}^{30n}$ without relying on numerical finite-difference approximations, \methodname\ evaluates analytical gradients directly using the parameter-shift rule \cite{schuld2019evaluating}.
+
+Because single-qubit rotational operators $R_Y(\phi)$ and $R_Z(\phi)$ are generated by Pauli operators with two distinct eigenvalues $\pm 1/2$, the partial derivative of the pairwise quantum fidelity $K_\theta(\mathbf{x}_i, \mathbf{x}_j)$ with respect to any circuit parameter $\theta_\mu$ is computed analytically by evaluating two shifted quantum circuit executions:
+\begin{equation}
+    \frac{\partial K_\theta(\mathbf{x}_i, \mathbf{x}_j)}{\partial \theta_\mu} = \frac{1}{2} \left[ K_{\theta + \frac{\pi}{2} \mathbf{e}_\mu}(\mathbf{x}_i, \mathbf{x}_j) - K_{\theta - \frac{\pi}{2} \mathbf{e}_\mu}(\mathbf{x}_i, \mathbf{x}_j) \right],
+    \label{eq:parameter_shift}
+\end{equation}
+where $\mathbf{e}_\mu$ is the unit vector along parameter index $\mu$.
+
+Applying the chain rule to the continuous total cost function $J_{\text{total}}(\theta)$ yields the analytical gradient vector:
+\begin{equation}
+    \nabla_\theta J_{\text{total}}(\theta) = \frac{\partial J_{\text{rec}}}{\partial K_\theta} \nabla_\theta K_\theta + \gamma \cdot \frac{1}{N^2} \sum_{i=1}^N \sum_{j=1}^N \bar{M}_{ij} \, \nabla_\theta K_\theta(\mathbf{x}_i, \mathbf{x}_j).
+\end{equation}
+
+Variational parameters $\theta$ are updated iteratively using the Adam optimizer with initial learning rate $\eta = 0.05$ and $L_2$ weight regularization $\lambda = 0.01$:
+\begin{equation}
+    \theta^{(t+1)} \leftarrow \text{Adam}\left(\theta^{(t)}, \nabla_\theta J_{\text{total}}(\theta^{(t)}), \eta, \lambda\right).
+\end{equation}
+
+To prevent parameter over-rotation and conserve computational budget, training is regulated by an automated early stopping mechanism:
+\begin{equation}
+    \text{Stop training if } |\Delta J_{\text{total}}^{(t)}| = |J_{\text{total}}^{(t)} - J_{\text{total}}^{(t-1)}| < 10^{-4} \quad \text{for } 25 \text{ consecutive epochs}.
+\end{equation}
+
+\subsection{Downstream Normalized Spectral Clustering Partitioning}
+\label{subsec:spectral_clustering}
+
+Upon training convergence at optimal parameters $\theta^*$, the VQC yields an optimized quantum kernel matrix $K_{\theta^*} \in [0, 1]^{N \times N}$. The final discrete cluster assignments $\hat{y} \in \{1, \dots, K\}^N$ are extracted using the normalized symmetric Spectral Clustering algorithm (Ng-Jordan-Weiss formulation \cite{von2007tutorial}).
+
+1. \textbf{Degree Matrix Computation:} Compute the diagonal degree matrix $D_K \in \mathbb{R}^{N \times N}$:
+\begin{equation}
+    (D_K)_{ii} = \sum_{j=1}^N K_{\theta^*, ij}.
+\end{equation}
+
+2. \textbf{Normalized Graph Laplacian:} Construct the symmetric normalized graph Laplacian $L_{\text{sym}}$:
+\begin{equation}
+    L_{\text{sym}} = I - D_K^{-1/2} K_{\theta^*} D_K^{-1/2},
+    \label{eq:laplacian}
+\end{equation}
+where $I \in \mathbb{R}^{N \times N}$ is the identity matrix.
+
+3. \textbf{Eigen-Decomposition and Spectral Projection:} Solve the generalized eigenvalue problem to extract the $K$ leading eigenvectors $\mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_K \in \mathbb{R}^N$ corresponding to the $K$ smallest eigenvalues of $L_{\text{sym}}$. Form the matrix $V = [\mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_K] \in \mathbb{R}^{N \times K}$.
+
+4. \textbf{Unit-Length Row Normalization:} Normalize the rows of $V$ to project points onto the unit hypersphere:
+\begin{equation}
+    U_{ij} = \frac{V_{ij}}{\sqrt{\sum_{m=1}^K V_{im}^2}}.
+\end{equation}
+
+5. \textbf{$K$-Means Discrete Partitioning:} Apply standard $K$-Means clustering to the rows of $U \in \mathbb{R}^{N \times K}$, assigning each sample $\mathbf{x}_i$ to cluster label $\hat{y}_i \in \{1, \dots, K\}$.
 
 \subsection{Complete Algorithmic Pipeline}
-The end-to-end execution flow of \methodname\ is formalized in Algorithm~\ref{alg:uqvl_ka}.
+\label{subsec:complete_algorithm}
 
-TO DO: MAKE SURE THAT THE EQUATIONS ARE ALL OK!!!!!!!!!!
+The complete execution workflow of the proposed \methodname\ framework is formalized in Algorithm~\ref{alg:uqkl}.
+
 \begin{algorithm}[H]
-\caption{\methodname: Unsupervised Quantum Variational Learning based on Kernel Alignment}
-\label{alg:uqvl_ka}
-\small
+\caption{Unsupervised Quantum Kernel Learning (\methodname)}
+\label{alg:uqkl}
+\footnotesize
 \begin{algorithmic}[1]
-\REQUIRE Dataset $X \in \mathbb{R}^{N \times D}$, number of clusters $K$, neighbors $k=5$, circuit depth $L=15$, learning rate $\eta=0.01$, distortion weight $\gamma$, max epochs $E=100$.
-\ENSURE Cluster assignments $\hat{y} \in \{1, \dots, K\}^N$, optimized VQC parameters $\theta^*$.
+\REQUIRE Dataset $\mathbf{X} \in \mathbb{R}^{N \times D}$, clusters $K$, neighbors $b_{\text{neighbors}}=5$, depth $L=10$, learning rate $\eta=0.05$, weight decay $\lambda=0.01$, distortion weight $\gamma$, max epochs $E=200$, patience $=25$, tolerance $\tau=10^{-4}$.
+\ENSURE Cluster labels $\hat{y} \in \{1, \dots, K\}^N$, optimized VQC parameters $\theta^*$.
 
 \STATE \textbf{Stage 1: Classical Topological Skeleton Extraction}
-\STATE Construct $k$-NN adjacency graph $D \in \{0, 1\}^{N \times N}$ from $X$.
-\STATE Compute shortest-path geodesic distance matrix $M$ over graph $D$ via Dijkstra's algorithm.
-\STATE Normalize geodesic distances: $M_{scaled} \leftarrow M / (\max(M) + \epsilon)$.
+\STATE Construct $k$-NN graph $G=(V, E)$ ($b=5$); compute binary adjacency matrix $D \in \{0, 1\}^{N \times N}$.
+\STATE Compute shortest paths $M_{\text{geo}, ij} = [d_G(\mathbf{x}_i, \mathbf{x}_j)]^2$ via Dijkstra, and normalize $\bar{M}_{\text{geo}, ij} \leftarrow M_{\text{geo}, ij} / (\max_{a,b} M_{\text{geo}, ab} + \epsilon)$.
 
-\STATE \textbf{Stage 2: Data Preprocessing \& Quantum Initialization}
-\STATE Scale features $X \leftarrow \text{MinMaxScaler}(X, [0, \pi])$.
-\STATE Initialize VQC parameters $\theta_0 \sim \mathcal{N}(0, 0.01)^{L \times n \times 3}$.
+\STATE \textbf{Stage 2: Quantum State Encoding \& Initialization}
+\STATE Scale features: $\mathbf{x}_i \leftarrow \pi \cdot (\mathbf{x}_i - \min(\mathbf{X})) / (\max(\mathbf{X}) - \min(\mathbf{X}))$; initialize $\theta_0 \sim \mathcal{N}(0, 0.01)^{L \times n \times 3}$.
 
-\STATE \textbf{Stage 3: Unsupervised Dual Topological Training}
-\FOR{epoch $e = 1$ \TO $E$}
-    \STATE Evaluate quantum kernel fidelities $K_\theta(x_i, x_j) = |\langle \psi(x_i, \theta) | \psi(x_j, \theta) \rangle|^2, \forall i, j$.
-    \STATE Compute masked local affinity matrix $\tilde{K}_\theta \leftarrow K_\theta \odot D$.
-    \STATE Compute local reconstruction loss $J_{rec}(\theta) \leftarrow \frac{1}{N} \sum_{i=1}^N \|x_i - \sum_j \tilde{K}_{i,j}(\theta) x_j \|_2^2$.
-    \STATE Compute global geodesic distortion $J_{dist}(\theta) \leftarrow \frac{1}{N^2} \sum_{i,j} K_\theta(x_i, x_j) \cdot M_{scaled; i,j}$.
-    \STATE Calculate total loss $J_{total}(\theta) \leftarrow J_{rec}(\theta) + \gamma \cdot J_{dist}(\theta)$.
-    \STATE Evaluate analytical gradients $\nabla_\theta J_{total}$ via Parameter-Shift Rule.
-    \STATE Update weights $\theta \leftarrow \text{Adam}(\theta, \nabla_\theta J_{total}, \eta)$.
+\STATE \textbf{Stage 3: Continuous Dual Topological Optimization}
+\STATE Initialize $c \leftarrow 0$, $J_{\text{prev}} \leftarrow \infty$.
+\FOR{epoch $t = 1$ \TO $E$}
+    \STATE Evaluate quantum state fidelities: $K_\theta(\mathbf{x}_i, \mathbf{x}_j) = |\langle \psi(\mathbf{x}_i, \theta) | \psi(\mathbf{x}_j, \theta) \rangle|^2, \forall i, j$.
+    \STATE Compute masked and row-normalized affinities: $\tilde{K}_{ij} \leftarrow \frac{D_{ij} \exp(\beta K_\theta(\mathbf{x}_i, \mathbf{x}_j))}{\sum_m D_{im} \exp(\beta K_\theta(\mathbf{x}_i, \mathbf{x}_m)) + \epsilon}$.
+    \STATE Compute local reconstruction: $J_{\text{rec}}(\theta) \leftarrow \frac{1}{N} \sum_{i=1}^N \|\mathbf{x}_i - \sum_j \tilde{K}_{ij} \mathbf{x}_j\|_2^2$.
+    \STATE Compute global distortion: $J_{\text{dist}}(\theta) \leftarrow \frac{1}{N^2} \sum_{i,j} K_\theta(\mathbf{x}_i, \mathbf{x}_j) \cdot \bar{M}_{\text{geo}, ij}$.
+    \STATE Compute total loss $J_{\text{total}}(\theta) \leftarrow J_{\text{rec}}(\theta) + \gamma J_{\text{dist}}(\theta)$, and evaluate $\nabla_\theta J_{\text{total}}$ via parameter-shift rule.
+    \STATE Update parameters: $\theta^{(t)} \leftarrow \text{Adam}\left(\theta^{(t-1)}, \nabla_\theta J_{\text{total}}, \eta, \lambda\right)$.
+    \IF{$|J_{\text{total}}^{(t)} - J_{\text{prev}}| < \tau$}
+        \STATE $c \leftarrow c + 1$; \quad \textbf{if} $c \ge 25$ \textbf{then break} \COMMENT{Early stopping reached}
+    \ELSE
+        \STATE $c \leftarrow 0$
+    \ENDIF
+    \STATE $J_{\text{prev}} \leftarrow J_{\text{total}}^{(t)}$
 \ENDFOR
+\STATE Set $\theta^* \leftarrow \theta^{(t)}$.
 
-\STATE \textbf{Stage 4: Spectral Clustering Partitioning}
-\STATE Compute final optimized quantum kernel matrix $K_{\theta^*}$.
-\STATE Construct normalized graph Laplacian $L_{sym} \leftarrow I - D_K^{-1/2} K_{\theta^*} D_K^{-1/2}$.
-\STATE Extract top $K$ eigenvectors $V \in \mathbb{R}^{N \times K}$ of $L_{sym}$.
-\STATE Predict final cluster labels $\hat{y} \leftarrow \text{KMeans}(V, K)$.
-\RETURN $\hat{y}, \theta^*$
+\STATE \textbf{Stage 4: Downstream Spectral Partitioning}
+\STATE Compute Laplacian $L_{\text{sym}} \leftarrow I - D_K^{-1/2} K_{\theta^*} D_K^{-1/2}$; extract $K$ smallest eigenvectors $V \in \mathbb{R}^{N \times K}$.
+\STATE Normalize rows $U_{ij} \leftarrow V_{ij} / \sqrt{\sum_{m=1}^K V_{im}^2}$; predict cluster labels $\hat{y} \leftarrow \text{KMeans}(U, K)$.
+\RETURN Cluster assignments $\hat{y}$, optimized parameters $\theta^*$.
 \end{algorithmic}
 \end{algorithm}

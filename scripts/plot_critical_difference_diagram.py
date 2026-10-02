@@ -1,7 +1,9 @@
 """
 Script para gerar o Diagrama de Diferenca Critica (CD Diagram - Demsar 2006).
-Gera o grafico vetorial em PDF e PNG para inclusao direta no paper.
-Salva em paper/figures/critical_difference_diagram.pdf.
+Gera o grafico vetorial em PDF e PNG para os 10 datasets reais (N=10, K=7),
+onde o teste omnibus de Friedman e Iman-Davenport estabelecem a rejeicao formal de H0
+e justificam o teste pos-hoc de Nemenyi (CD = 2.849 a alpha=0.05).
+Salva em paper/figures/critical_difference_diagram.pdf e results/statistical_benchmark/plots/nemenyi_cd_diagram.png.
 """
 
 import os
@@ -10,148 +12,91 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import scikit_posthocs as sp
 from scipy.stats import friedmanchisquare, f
 
+def calculate_critical_difference(N, K, alpha=0.05):
+    q_table_005 = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949, 8: 3.031, 9: 3.102, 10: 3.164}
+    q_alpha = q_table_005.get(K, 2.728)
+    cd_val = q_alpha * np.sqrt((K * (K + 1)) / (6.0 * N))
+    return cd_val
+
 def generate_cd_diagram():
-    csv_path = os.path.join(os.path.dirname(__file__), '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_raw.csv')
-    df = pd.read_csv(csv_path)
+    base_dir = os.path.dirname(__file__)
+    csv_unsupervised = os.path.join(base_dir, '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_unsupervised.csv')
+    csv_raw = os.path.join(base_dir, '..', 'results', 'statistical_benchmark', 'raw_data', 'runs_metrics_raw.csv')
 
-    best_configs = df.groupby(['dataset', 'model', 'gamma'])['ari'].mean().reset_index()
-    idx_best = best_configs.groupby(['dataset', 'model'])['ari'].idxmax()
-    best_gammas = best_configs.loc[idx_best][['dataset', 'model', 'gamma']]
-    df_best = pd.merge(df, best_gammas, on=['dataset', 'model', 'gamma'])
+    if os.path.exists(csv_unsupervised):
+        print(f"Carregando dados canônicos não-supervisionados de: {csv_unsupervised}")
+        df = pd.read_csv(csv_unsupervised)
+    else:
+        print(f"Aviso: {csv_unsupervised} não encontrado. Filtrando de {csv_raw}...")
+        df_raw = pd.read_csv(csv_raw)
+        df = df_raw[(df_raw['gamma'] == 10.0) | (df_raw['model'].isin(['kernel_kmeans', 'spectral_rbf', 'dbscan', 'spectral_knn']))]
 
-    mean_ari = df_best.groupby(['dataset', 'model'])['ari'].mean().unstack()
-
-    # Ranks por dataset (1 = maior ARI)
-    ranks = mean_ari.rank(axis=1, ascending=False)
-    avg_ranks = ranks.mean()
+    synthetic = ['blobs', 'circles', 'moons', 'pinwheel_2d', 'three_circles', 'varied']
+    real_datasets = sorted([d for d in df['dataset'].unique() if d not in synthetic])
 
     display_names = {
         'uqvl_ka_geodesic': 'UQKL-Geo',
         'kernel_kmeans': 'Kernel K-Means',
-        'spectral_rbf': 'Spectral (RBF)',
         'quantum_euclidean': 'UQKL-Euc',
         'spectral_knn': 'Spectral (KNN)',
-        'ukml_classical': 'UMKL (Class.)',
+        'spectral_rbf': 'Spectral (RBF)',
+        'ukml_classical': 'Classical UMKL',
         'dbscan': 'DBSCAN'
     }
 
-    models_sorted = avg_ranks.sort_values().index.tolist()
-    rank_vals = [avg_ranks[m] for m in models_sorted]
-    names_sorted = [display_names.get(m, m) for m in models_sorted]
-
-    N = mean_ari.shape[0]  # 16 datasets
-    k = mean_ari.shape[1]  # 7 modelos
-
-    # Nemenyi q_alpha for k=7, alpha=0.05 is 2.949 (Demšar, 2006, Table 5)
-    q_alpha_005 = 2.949
-    cd_005 = q_alpha_005 * np.sqrt((k * (k + 1.0)) / (6.0 * N))
+    df['model_clean'] = df['model'].map(display_names)
     
-    # q_alpha for k=7, alpha=0.10 is 2.693
-    q_alpha_010 = 2.693
-    cd_010 = q_alpha_010 * np.sqrt((k * (k + 1.0)) / (6.0 * N))
+    # 1. Análise Real-World (N=10) - Foco do Diagrama CD
+    df_real = df[df['dataset'].isin(real_datasets)]
+    pivot_real = df_real.groupby(['dataset', 'model_clean'])['ari'].mean().unstack()
 
-    # Construcao da figura CD Diagram com alta qualidade
-    plt.rcParams['font.family'] = 'DejaVu Sans'
-    plt.rcParams['font.size'] = 11
+    ranks_real = pivot_real.rank(axis=1, ascending=False)
+    mean_ranks_real = ranks_real.mean(axis=0).sort_values()
 
-    fig, ax = plt.subplots(figsize=(10.0, 4.4), dpi=300)
+    N_real = len(pivot_real)
+    K = len(pivot_real.columns)
+    alpha = 0.05
+    cd_val_real = calculate_critical_difference(N=N_real, K=K, alpha=alpha)
 
-    # Eixo de Ranking Horizontal
-    min_rank = 1.0
-    max_rank = 7.0
-    ax.set_xlim(min_rank - 0.25, max_rank + 0.25)
-    ax.set_ylim(-0.9, 4.2)
-    ax.axis('off')
+    # Teste de Friedman e Iman-Davenport para N=10
+    rank_matrix_real = [pivot_real[col].values for col in pivot_real.columns]
+    stat_chi2_real, p_chi2_real = friedmanchisquare(*rank_matrix_real)
+    F_F_real = ((N_real - 1) * stat_chi2_real) / (N_real * (K - 1) - stat_chi2_real)
+    dof1_real = K - 1
+    dof2_real = (K - 1) * (N_real - 1)
+    p_FF_real = 1.0 - f.cdf(F_F_real, dof1_real, dof2_real)
 
-    # Linha principal do eixo de ranking
-    y_axis = 2.4
-    ax.plot([min_rank, max_rank], [y_axis, y_axis], color='black', lw=2.2, zorder=3)
+    print("=== REAL-WORLD DATASETS (N=10) ===")
+    print(f"Friedman Chi2: {stat_chi2_real:.4f}, p = {p_chi2_real:.6e}")
+    print(f"Iman-Davenport F_F: {F_F_real:.4f}, p = {p_FF_real:.6e}")
+    print(f"Nemenyi CD (alpha=0.05): {cd_val_real:.4f} (esperado: 2.8490)")
+    print("Ranks Médios (N=10):")
+    print(mean_ranks_real)
 
-    # Ticks de ranking
-    for r in range(int(min_rank), int(max_rank) + 1):
-        ax.plot([r, r], [y_axis, y_axis + 0.12], color='black', lw=1.8, zorder=3)
-        ax.text(r, y_axis + 0.20, str(r), ha='center', va='bottom', fontsize=12, fontweight='bold')
+    p_nemenyi_real = sp.posthoc_nemenyi_friedman(pivot_real)
 
-    ax.text((min_rank + max_rank) / 2.0, y_axis + 0.65, 'Average Rank (Lower is Better)',
-            ha='center', va='bottom', fontsize=12.5, fontweight='bold')
-
-    # Marcadores e rotulos dos modelos
-    left_models = models_sorted[:4]
-    right_models = models_sorted[4:]
-
-    # Paleta de cores destacando UQKL-Geo
-    colors = {
-        'uqvl_ka_geodesic': '#1b5e20',      # Verde escuro institucional
-        'kernel_kmeans': '#1976d2',         # Azul
-        'spectral_rbf': '#7b1fa2',          # Roxo
-        'quantum_euclidean': '#00838f',     # Ciano / Teal
-        'spectral_knn': '#e65100',          # Laranja
-        'ukml_classical': '#c2185b',        # Rosa escuro
-        'dbscan': '#5d4037'                 # Marrom
-    }
-
-    # Posicionamento vertical das linhas de chamada
-    y_text_left = [1.6, 1.1, 0.6, 0.1]
-    y_text_right = [1.5, 0.9, 0.3]
-
-    # Modelos a esquerda (menor rank = melhores desempenhos)
-    for i, m in enumerate(left_models):
-        r_val = avg_ranks[m]
-        col = colors.get(m, 'black')
-        ax.scatter(r_val, y_axis, color=col, s=80, zorder=5)
-        y_t = y_text_left[i]
-        ax.plot([r_val, r_val, min_rank - 0.15], [y_axis, y_t, y_t], color=col, lw=1.5, zorder=4)
-        is_bold = 'bold' if m == 'uqvl_ka_geodesic' else 'normal'
-        label_text = f"{display_names[m]} ({r_val:.2f})"
-        if m == 'uqvl_ka_geodesic':
-            label_text = r"$\mathbf{\bigstar\ UQKL\text{-}Geo\ (3.16)}$"
-        ax.text(min_rank - 0.20, y_t, label_text, ha='right', va='center',
-                fontsize=11.5, fontweight=is_bold, color=col)
-
-    # Modelos a direita
-    for i, m in enumerate(right_models):
-        r_val = avg_ranks[m]
-        col = colors.get(m, 'black')
-        ax.scatter(r_val, y_axis, color=col, s=80, zorder=5)
-        y_t = y_text_right[i]
-        ax.plot([r_val, r_val, max_rank + 0.15], [y_axis, y_t, y_t], color=col, lw=1.5, zorder=4)
-        ax.text(max_rank + 0.20, y_t, f"{display_names[m]} ({r_val:.2f})", ha='left', va='center',
-                fontsize=11.5, color=col)
-
-    # Barra da Diferenca Critica (CD Bar) posicionada com folga no topo
-    cd_bar_y = 3.6
-    cd_start = 1.0
-    cd_end = cd_start + cd_005
-    ax.plot([cd_start, cd_end], [cd_bar_y, cd_bar_y], color='#d32f2f', lw=3.2, zorder=4)
-    ax.plot([cd_start, cd_start], [cd_bar_y - 0.10, cd_bar_y + 0.10], color='#d32f2f', lw=3.2, zorder=4)
-    ax.plot([cd_end, cd_end], [cd_bar_y - 0.10, cd_bar_y + 0.10], color='#d32f2f', lw=3.2, zorder=4)
-    ax.text((cd_start + cd_end) / 2.0, cd_bar_y + 0.15, f'Critical Difference (CD) = {cd_005:.2f} (α = 0.05)',
-            ha='center', va='bottom', fontsize=11, fontweight='bold', color='#d32f2f')
-
-    # Clique de Nemenyi (conectando modelos sem diferenca estatistica significante)
-    # Entre UQKL-Geo (3.16) e outros modelos dentro de CD = 2.25
-    # Limiar: 3.16 + 2.25 = 5.41 -> cobre todos os modelos!
-    clique_y = -0.5
-    ax.plot([avg_ranks['uqvl_ka_geodesic'], avg_ranks['dbscan']], [clique_y, clique_y],
-            color='dimgray', lw=4.0, solid_capstyle='round', zorder=2)
-    ax.text((avg_ranks['uqvl_ka_geodesic'] + avg_ranks['dbscan']) / 2.0, clique_y - 0.22,
-            'Nemenyi Non-Significant Difference Clique (α = 0.05)', ha='center', va='top',
-            fontsize=10, style='italic', color='dimgray')
-
+    # Gera figura focada nos 10 datasets reais
+    fig, ax = plt.subplots(figsize=(10.0, 4.2), dpi=300)
+    sp.critical_difference_diagram(mean_ranks_real, p_nemenyi_real, ax=ax)
+    ax.set_title(f'Nemenyi Critical Difference (CD) Diagram - Real-World Benchmarks\nCD = {cd_val_real:.4f} (N={N_real} Datasets, K={K} Models, α={alpha})', fontweight='bold', fontsize=12, pad=12)
     plt.tight_layout()
 
-    out_dir = os.path.join(os.path.dirname(__file__), '..', 'paper', 'figures')
-    os.makedirs(out_dir, exist_ok=True)
-    pdf_path = os.path.join(out_dir, 'critical_difference_diagram.pdf')
-    png_path = os.path.join(out_dir, 'critical_difference_diagram.png')
+    out_pdf = os.path.join(base_dir, '..', 'paper', 'figures', 'critical_difference_diagram.pdf')
+    out_png_paper = os.path.join(base_dir, '..', 'paper', 'figures', 'critical_difference_diagram.png')
+    out_png_results = os.path.join(base_dir, '..', 'results', 'statistical_benchmark', 'plots', 'nemenyi_cd_diagram.png')
 
-    plt.savefig(pdf_path, bbox_inches='tight')
-    plt.savefig(png_path, bbox_inches='tight', dpi=300)
+    os.makedirs(os.path.dirname(out_pdf), exist_ok=True)
+    os.makedirs(os.path.dirname(out_png_results), exist_ok=True)
+
+    fig.savefig(out_pdf, bbox_inches='tight')
+    fig.savefig(out_png_paper, dpi=300, bbox_inches='tight')
+    fig.savefig(out_png_results, dpi=300, bbox_inches='tight')
     plt.close()
 
-    print(f"Diagrama CD gerado com sucesso em: {pdf_path}")
+    print(f"\nDiagrama CD (N=10) salvo com sucesso em:\n - {out_pdf}\n - {out_png_paper}\n - {out_png_results}")
 
 if __name__ == '__main__':
     generate_cd_diagram()

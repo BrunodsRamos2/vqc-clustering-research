@@ -34,3 +34,4 @@ data_cache/
 scratch/
 .cache/
 
+results/statistical_benchmark/plots

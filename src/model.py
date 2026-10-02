@@ -115,7 +115,7 @@ def umkl_cost(weights, X_data, M_data, D_data, gamma, kernel_qnode, M_scaled=Non
     # Retorna o Custo Total: J_{total}(\theta) = J_{rec}(\theta) + J_{dist}(\theta)
     return reconstruction_error + distortion, reconstruction_error, distortion, K_theta
 
-def train_model(config, X_tensor, M_tensor, D_tensor, kernel_qnode, device, model_name="VQC Model", verbose=False, use_dynamic_gamma=True):
+def train_model(config, X_tensor, M_tensor, D_tensor, kernel_qnode, device, model_name="VQC Model", verbose=False):
     torch.manual_seed(config.seed)
     use_nl = getattr(config, 'use_nonlinear_embedding', False)
     num_params_per_qubit = 5 if use_nl else 3
@@ -128,7 +128,7 @@ def train_model(config, X_tensor, M_tensor, D_tensor, kernel_qnode, device, mode
     history = {'loss': [], 'rec': [], 'dist': [], 'gamma': []}
     
     start_time = time.time()
-    gamma_current = config.gamma
+    gamma_current = getattr(config, 'gamma', 1.0)
 
     N = len(X_tensor)
     triu_indices = torch.triu_indices(N, N, offset=1, device=device)
@@ -147,45 +147,17 @@ def train_model(config, X_tensor, M_tensor, D_tensor, kernel_qnode, device, mode
     patience_counter = 0
     
     if verbose:
-        mode_str = "GradNorm Adaptativo" if use_dynamic_gamma else f"Fixo (gamma={config.gamma})"
         es_str = f" | Early Stopping: sim (patience={patience})" if use_es else ""
-        print(f"  [Treinando {model_name} | Qubits: {config.n_qubits} | Épocas Max: {config.epochs} | Gamma: {mode_str}{es_str}]")
+        print(f"  [Treinando {model_name} | Qubits: {config.n_qubits} | Épocas Max: {config.epochs} | Gamma: {gamma_current}{es_str}]")
     
     for epoch in range(config.epochs):
         opt.zero_grad()
         
-        if use_dynamic_gamma:
-            # Calcular perdas brutas (com \gamma = 1.0 para isolar as magnitudes dos gradientes)
-            _, rec, dist_raw, K_tensor = umkl_cost(
-                weights, X_tensor, M_tensor, D_tensor, gamma=1.0, kernel_qnode=kernel_qnode,
-                M_scaled=M_scaled, X1_sub=X1_sub, X2_sub=X2_sub, triu_indices=triu_indices
-            )
-            
-            # Balanceamento GradNorm Dinâmico a cada 5 épocas:
-            # \gamma_t = \frac{\| \nabla_{\theta} J_{rec} \|_2}{\| \nabla_{\theta} J_{dist} \|_2}
-            if epoch % 5 == 0 or epoch == 0:
-                g_rec = torch.autograd.grad(rec, weights, retain_graph=True)[0]
-                g_dist = torch.autograd.grad(dist_raw, weights, retain_graph=True)[0]
-                
-                norm_rec = torch.norm(g_rec)
-                norm_dist = torch.norm(g_dist)
-                
-                if norm_dist > 1e-8 and norm_rec > 1e-8:
-                    gamma_t = (norm_rec / (norm_dist + 1e-8)).item()
-                    gamma_current = float(np.clip(gamma_t, 1e-4, 1e2))
-                else:
-                    gamma_current = config.gamma
-                
-            # J_{total}(\theta) = J_{rec}(\theta) + \gamma_t * J_{dist}(\theta)
-            loss = rec + gamma_current * dist_raw
-            dist = gamma_current * dist_raw
-        else:
-            # J_{total}(\theta) = J_{rec}(\theta) + \gamma * J_{dist}(\theta)
-            loss, rec, dist, K_tensor = umkl_cost(
-                weights, X_tensor, M_tensor, D_tensor, gamma=config.gamma, kernel_qnode=kernel_qnode,
-                M_scaled=M_scaled, X1_sub=X1_sub, X2_sub=X2_sub, triu_indices=triu_indices
-            )
-            gamma_current = config.gamma
+        # J_{total}(\theta) = J_{rec}(\theta) + \gamma * J_{dist}(\theta)
+        loss, rec, dist, K_tensor = umkl_cost(
+            weights, X_tensor, M_tensor, D_tensor, gamma=gamma_current, kernel_qnode=kernel_qnode,
+            M_scaled=M_scaled, X1_sub=X1_sub, X2_sub=X2_sub, triu_indices=triu_indices
+        )
 
         # Otimização por retropropagação (backpropagation):
         # \theta_{t+1} = Adam(\theta_t, \nabla_{\theta} J_{total})
@@ -216,10 +188,10 @@ def train_model(config, X_tensor, M_tensor, D_tensor, kernel_qnode, device, mode
                     break
         
         if verbose and ((epoch + 1) % 25 == 0 or epoch == 0 or epoch == config.epochs - 1):
-            print(f"    Época {epoch+1:03d}/{config.epochs} | Perda: {loss.item():.4f} (Rec: {rec.item():.4f}, Dist: {dist.item():.4f}) | gamma_t: {gamma_current:.4f}")
+            print(f"    Época {epoch+1:03d}/{config.epochs} | Perda: {loss.item():.4f} (Rec: {rec.item():.4f}, Dist: {dist.item():.4f}) | gamma: {gamma_current:.4f}")
 
     end_time = time.time()
     if verbose:
-        print(f"  [Concluído {model_name} em {end_time - start_time:.2f}s | Perda Final: {history['loss'][-1]:.4f} | Gamma Final: {gamma_current:.4f}]")
+        print(f"  [Concluído {model_name} em {end_time - start_time:.2f}s | Perda Final: {history['loss'][-1]:.4f} | Gamma: {gamma_current:.4f}]")
     
     return weights, history, K_tensor.detach()

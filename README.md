@@ -6,10 +6,10 @@ Repositório oficial do projeto de pesquisa de Mestrado sobre agrupamento quânt
 
 ## 📌 Datasets Suportados
 
-O projeto dá suporte a 8 conjuntos de dados padronizados:
+O projeto dá suporte a 16 conjuntos de dados padronizados (6 sintéticos e 10 reais):
 
-* **Sintéticos (4)**: `moons`, `circles`, `pinwheel_2d`, `varied`
-* **Reais (4)**: `iris`, `wine`, `breast_cancer`, `digits`
+* **Sintéticos (6)**: `moons`, `circles`, `three_circles`, `pinwheel_2d`, `blobs`, `varied`
+* **Reais (10)**: `iris`, `wine`, `breast_cancer`, `digits`, `sonar`, `vehicle`, `glass`, `ecoli`, `ionosphere`, `parkinsons`
 
 ---
 
@@ -29,29 +29,25 @@ source .venv/bin/activate
 
 ## 🚀 Como Executar os Experimentos
 
-### 1. Benchmark Estatístico Principal (VQC & UKML)
+### 1. Benchmark Estatístico Principal (Protocolo Estritamente Não-Supervisionado)
 
-O arquivo `main.py` serve como ponto de entrada unificado para rodar o benchmark estatístico completo:
+O arquivo `run_statistical_benchmark.py` executa os 7 modelos avaliados sob regras não-supervisionadas padronizadas de literatura (Heurística da Mediana para RBF, Método do Cotovelo para DBSCAN, $k=5$ para Spectral KNN e $\gamma = 10.0$ a priori para modelos quânticos e UMKL):
 
 ```bash
-# Execução padrão (10 rodadas independentes em todos os 8 datasets)
-uv run python main.py --n-runs 10 --epochs 100 --layers 10
-
-# Execução com Gamma Adaptativo (GradNorm)
-uv run python main.py --n-runs 10 --epochs 100 --use-dynamic-gamma
+# Execução completa (30 rodadas em todos os 16 datasets com os 7 modelos)
+uv run python run_statistical_benchmark.py --n-runs 30 --epochs 200 --layers 10
 
 # Execução em datasets específicos
-uv run python main.py --datasets moons circles iris --n-runs 5
+uv run python run_statistical_benchmark.py --datasets moons circles iris --n-runs 30
 ```
 
 #### Flags de Linha de Comando Disponíveis:
-* `--datasets`: Lista de datasets a executar (padrão: todos os 8).
-* `--n-runs`: Número de execuções independentes com seeds distintas (padrão: `10`).
-* `--n-samples`: Quantidade de pontos por dataset (padrão: `150`).
-* `--epochs`: Número de épocas de treinamento por modelo (padrão: `100`).
+* `--datasets`: Lista de datasets a executar (padrão: todos os 16).
+* `--n-runs`: Número de execuções independentes com seeds distintas (padrão: `30`).
+* `--n-samples`: Quantidade de pontos por dataset (padrão: `200`).
+* `--epochs`: Número de épocas de treinamento quântico (padrão: `200`).
 * `--layers`: Profundidade do circuito quântico $L$ (padrão: `10`).
-* `--gammas`: Grade de valores do hiperparâmetro de escala $\gamma$ (padrão: `0.001 0.01 0.1 1.0`).
-* `--use-dynamic-gamma`: Ativa o ajuste adaptativo dinâmico do parâmetro via GradNorm.
+* `--gammas`: Grade de fatores de penalidade $\gamma$ (padrão: `10.0`).
 * `--output-dir`: Diretório base para salvar resultados (padrão: `results/statistical_benchmark`).
 
 ---
@@ -83,7 +79,7 @@ results/
 └── statistical_benchmark/
     ├── kernels/                       # Matrizes K_opt em formato comprimido .npz (para todas as N rodadas)
     ├── plots/                         # Painéis comparativos 2D/3D, curvas de sensibilidade a gamma e boxplots
-    ├── raw_data/                      # Métrica detalhada rodada por rodada (runs_metrics_raw.csv)
+    ├── raw_data/                      # Bases de dados CSV (runs_metrics_unsupervised.csv e runs_metrics_raw.csv)
     └── reports/                       # Resumos estatísticos (statistical_summary.csv, hypothesis_tests.csv e statistical_report.md)
 ```
 

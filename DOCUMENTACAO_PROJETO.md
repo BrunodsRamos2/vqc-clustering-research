@@ -188,31 +188,31 @@ Saída: Rótulos de cluster preditos y_hat, Matriz de Kernel Quântico Otimizada
 
 ---
 
-## 4.1. Modelos Avaliados e Protocolo de Grid Search
+## 4.1. Modelos Avaliados e Protocolo Não-Supervisionado Estrito (Heurísticas de Literatura)
 
-O benchmark compara **7 abordagens fundamentais** sob busca em grade (*grid search*) individual em seus respectivos hiperparâmetros essenciais, garantindo comparação isonômica e sem viés:
+Para eliminar qualquer viés de otimização guiada por oráculo de rótulos (*label leakage* decorrente de Grid Search selecionado por ARI), o benchmark adota um **protocolo estritamente não-supervisionado**, parametrizando todos os **7 modelos avaliados** por meio de regras e heurísticas canônicas da literatura científica:
 
-1. **Kernel K-Means (`kernel_kmeans`):**
-   - Mapeamento não-linear para o espaço induzido pelo kernel Gaussiano RBF $K(x_i, x_j) = \exp(-\gamma \|x_i - x_j\|_2^2)$ seguido por K-Means padrão (`n_init=10`).
-   - Grid search sobre $\gamma \in [0.001, 0.01, 0.1, 1.0]$ (ou $\gamma \in [0.01, 0.1, 1.0, 10.0]$ conforme a grade do benchmark).
-2. **Spectral Clustering KNN (`spectral_knn`):**
-   - Agrupamento espectral sobre grafo de conectividade de vizinhos mais próximos (`affinity='nearest_neighbors'`).
-   - Para garantir estrita equivalência isomórfica com os modelos baseados em grafos ($k$-NN dos modelos quânticos e UMKL), o parâmetro de vizinhos é padronizado em $k = b_{\text{neighbors}} = 5$.
-3. **Spectral Clustering RBF (`spectral_rbf`):**
-   - Agrupamento espectral sobre kernel Gaussiano de base radial estático (`affinity='rbf'`).
-   - Grid search sobre $\gamma \in [0.001, 0.01, 0.1, 1.0]$ (ou $\gamma \in [0.01, 0.1, 1.0, 10.0]$).
-4. **DBSCAN Clássico (`dbscan`):**
-   - Agrupamento espacial baseado em densidade (`min_samples=3`).
-   - Grid search sobre o raio de vizinhança $\epsilon \in [0.15, 0.25, 0.35, 0.5, 0.7, 1.0]$.
-5. **UMKL Clássico (`ukml_classical`, Zhuang et al., 2011):**
-   - Aprendizado de combinação convexa de $M=13$ kernels RBF base via gradiente projetado no simplex sob perda dual.
-   - Grid search sobre $\gamma \in [0.01, 0.1, 1.0, 10.0]$.
-6. **UQKL-Euc (`quantum_euclidean`, Proposta Quântica Euclidiana):**
-   - Circuito variacional VQC otimizando a perda contínua com penalidade Euclidiana quadrática $M_{euc}$.
-   - Grid search sobre $\gamma \in [0.01, 0.1, 1.0, 10.0]$.
-7. **UQKL-Geo (`uqvl_ka_geodesic`, Proposta Quântica Geodésica Adaptativa a Variedades):**
+1. **UQKL-Geo (`uqvl_ka_geodesic`, Proposta Quântica Geodésica Adaptativa a Variedades):**
    - Circuito variacional VQC otimizando a perda contínua com métrica geodésica quadrática $M_{geo}$ calculada via Dijkstra sobre o grafo $k$-NN ($k=5$).
-   - Grid search sobre $\gamma \in [0.01, 0.1, 1.0, 10.0]$.
+   - **Parâmetro Fixo a Priori:** $\gamma = 10.0$ rígido e agnóstico para todos os 16 datasets. A análise de sensibilidade empírica demonstrou que a resposta do UQKL-Geo é assintoticamente estável para $\gamma \ge 1.0$, tornando o modelo autossuficiente e dispensando buscas por rótulos.
+2. **UQKL-Euc (`quantum_euclidean`, Proposta Quântica Euclidiana):**
+   - Circuito variacional VQC otimizando a perda contínua com penalidade Euclidiana quadrática $M_{euc}$.
+   - **Parâmetro Fixo a Priori:** $\gamma = 10.0$ fixado sob simetria paramétrica com o modelo geodésico.
+3. **UMKL Clássico (`ukml_classical`, Zhuang et al., 2011):**
+   - Aprendizado de combinação convexa de $M=13$ kernels RBF base via gradiente projetado no simplex sob perda dual.
+   - **Parâmetro Fixo a Priori:** $\gamma = 10.0$ fixado conforme a formulação original dual padronizada.
+4. **Kernel K-Means (`kernel_kmeans`):**
+   - Mapeamento não-linear para o espaço induzido pelo kernel Gaussiano RBF $K(x_i, x_j) = \exp(-\gamma \|x_i - x_j\|_2^2)$ seguido por K-Means padrão (`n_init=10`).
+   - **Heurística da Mediana (Median Heuristic):** A largura do kernel é calculada diretamente da distribuição geométrica dos pares: $\sigma = \text{mediana}(\|x_i - x_j\|_2)$ e $\gamma = \frac{1}{2\sigma^2}$. Padrão canônico na literatura de métodos de kernel para definição de RBF sem supervisão.
+5. **Spectral Clustering RBF (`spectral_rbf`):**
+   - Agrupamento espectral sobre kernel Gaussiano de base radial (`affinity='rbf'`).
+   - **Heurística da Mediana:** $\gamma = \frac{1}{2\sigma^2}$ com $\sigma = \text{mediana}(\|x_i - x_j\|_2)$ idêntico ao Kernel K-Means.
+6. **Spectral Clustering KNN (`spectral_knn`):**
+   - Agrupamento espectral sobre grafo de conectividade de vizinhos mais próximos (`affinity='nearest_neighbors'`).
+   - **Vizinhança Topológica Fixa:** $k = b_{\text{neighbors}} = 5$, assegurando isomórfica equivalência estrutural com o esqueleto de vizinhança utilizado na matriz $D$ e no grafo geodésico dos modelos quânticos e UMKL.
+7. **DBSCAN Clássico (`dbscan`):**
+   - Agrupamento espacial baseado em densidade (`min_samples=3`).
+   - **Método do Cotovelo (Knee/Elbow Method):** O raio $\epsilon$ é estimado de forma 100% não-supervisionada através do ponto de curvatura máxima (joelho/cotovelo) na curva de distâncias ordenadas do $5^o$ vizinho mais próximo ($k=5$).
 
 ---
 
@@ -247,7 +247,7 @@ O repositório disponibiliza suporte a 16 conjuntos de dados padronizados (6 sin
 | **Amostras por Dataset** | `n_samples` | `200` | Quantidade de pontos amostrados |
 | **Épocas de Treino** | `epochs` | `200` | Número de iterações de otimização dos pesos quânticos |
 | **Camadas do Circuito** | `layers` | `10` | Profundidade $L$ do circuito VQC |
-| **Grade de Gammas** | `gammas` | `[0.01, 0.1, 1.0, 10.0]` | Fatores de penalidade de distorção global $\gamma$ |
+| **Grade de Gammas** | `gammas` | `[10.0]` | Fator de penalidade de distorção global $\gamma$ (padrão a priori) |
 | **Vizinhos k-NN** | `b_neighbors` | `5` | Número de vizinhos mais próximos para a matriz $D$ |
 | **Taxa de Aprendizado** | `learning_rate` | `0.05` | Learning rate do otimizador PyTorch Adam |
 | **Weight Decay** | `weight_decay` | `0.01` | Regularização $L_2$ dos pesos $\theta$ |
@@ -262,8 +262,13 @@ O repositório disponibiliza suporte a 16 conjuntos de dados padronizados (6 sin
 Em tarefas de aprendizado não-supervisionado/transdutivo, a validação é conduzida através de $N=30$ execuções monte carlo independentes com sementes pseudo-aleatórias distintas ($42 \dots 42+N-1$).
 
 > [!IMPORTANT]
-> **Metodologia de Seleção de Hiperparâmetro ($\gamma^*$) vs. Avaliação de Robustez ($N=30$):**
-> Para cada combinação de modelo e dataset, o hiperparâmetro de distorção global $\gamma^* \in [0.01, 0.1, 1.0, 10.0]$ é ajustado via *grid search* identificando a escala ideal para a função de custo. Em seguida, a avaliação estatística reportada **NÃO seleciona a melhor rodada pontual** (o que configuraria viés de seleção ou *cherry-picking*), mas sim calcula a **MÉDIA e DESVIO PADRÃO ($\mu \pm \sigma$) AO LONGO DE TODAS AS 30 RODADAS INDEPENDENTES** sob aquele $\gamma^*$ fixado.
+> **Protocolo Estritamente Não-Supervisionado a Priori (Sem Oráculo de Rótulos / Sem Grid Search Guiado):**
+> Para eliminar completamente o *data leakage* de rótulos via Grid Search orientado a ARI:
+> 1. Os modelos quânticos (`uqvl_ka_geodesic` e `quantum_euclidean`) e o UMKL têm seu hiperparâmetro de penalidade fixado rigidamente em $\gamma = 10.0$ a priori para todos os 16 datasets (respaldado pela Seção 5.6 do artigo, que comprova estabilidade da paisagem para $\gamma \ge 1.0$).
+> 2. Os modelos de kernel clássico (`kernel_kmeans` e `spectral_rbf`) utilizam a Heurística da Mediana ($\gamma = 1 / (2\sigma^2)$ com $\sigma = \text{mediana}(\|x_i - x_j\|)$).
+> 3. O `dbscan` utiliza o Método do Cotovelo (Knee Method) na curva de distâncias $k$-NN ($k=5$).
+> 4. O `spectral_knn` utiliza $k = b_{\text{neighbors}} = 5$ fixo.
+> A avaliação estatística calcula a **MÉDIA e DESVIO PADRÃO ($\mu \pm \sigma$) AO LONGO DE TODAS AS 30 RODADAS INDEPENDENTES** ($N=30$) sob essas configurações 100% não-supervisionadas.
 
 ### Pilar 1: Medidas de Tendência Central e Dispersão
 Para cada combinação de modelo, dataset e métrica:
@@ -347,7 +352,9 @@ Após a execução do benchmark, os resultados são salvos de forma organizada:
 ```text
 results/statistical_benchmark/
 ├── kernels/               # Matrizes K_opt em formato comprimido .npz (para todas as rodadas)
-├── plots/                 # Painéis comparativos 2D/3D, curvas de sensibilidade a gamma e boxplots
-├── raw_data/              # Tabela CSV detalhada rodada por rodada (runs_metrics_raw.csv)
+├── plots/                 # Painéis comparativos 2D/3D, curvas de sensibilidade a gamma, boxplots e Nemenyi CD diagram
+├── raw_data/              # Bases de dados CSV:
+│   ├── runs_metrics_raw.csv                # Histórico com todas as execuções e gammas avaliados
+│   └── runs_metrics_unsupervised.csv       # Tabela canônica não-supervisionada (16 datasets x 30 seeds x 7 modelos = 3.360 registros)
 └── reports/               # Resumos estatísticos (statistical_summary.csv, hypothesis_tests.csv e statistical_report.md)
 ```

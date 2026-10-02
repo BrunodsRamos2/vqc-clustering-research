@@ -1,0 +1,94 @@
+\providecommand{\methodname}{UQKL}
+\providecommand{\methodeuc}{UQKL-Euc}
+\providecommand{\methodgeo}{UQKL-Geo}
+
+\section{Background and Related Work}
+\label{sec:related_work}
+
+The development of \methodname\ sits at the intersection of non-linear manifold learning, multiple kernel learning, and parameterized quantum feature maps. In this section, we review the classical foundations of manifold clustering, examine the emergence of variational quantum kernels alongside the optimization challenge identified by Metz \cite{metz2022training}, and contextualize our approach within recent quantum clustering literature.
+
+\subsection{Classical Manifold Learning and Unsupervised Multiple Kernel Learning}
+\label{subsec:classical_manifold}
+
+Traditional clustering algorithms (such as standard $K$-Means) partition observations under the implicit geometric assumption that clusters form compact, convex isotropic clouds in ambient Euclidean space $\mathbb{R}^D$. When data reside on non-linear or non-convex topological manifolds (such as concentric circles, intertwining half-moons, or high-dimensional swiss rolls), straight-line Euclidean metrics fail fundamentally. In these regimes, the Euclidean distance $\|\mathbf{x}_i - \mathbf{x}_j\|_2$ measures proximity across ambient voids rather than along the underlying manifold surface, creating false shortcuts between intrinsically disconnected clusters.
+
+To overcome this spatial limitation, non-linear dimensionality reduction and manifold learning frameworks extract intrinsic topological structure via neighborhood graphs. Locally Linear Embedding (LLE) \cite{roweis2000nonlinear} models local geometry by characterizing each observation as a linear combination of its $k$-nearest neighbors, seeking a lower-dimensional embedding that preserves these local affine reconstruction weights. Similarly, Laplacian Eigenmaps and Normalized Spectral Clustering \cite{ng2001spectral, von2007tutorial} construct an affinity graph over local neighborhoods, projecting the data into the low-dimensional eigenspace of the normalized graph Laplacian $L_{\text{sym}}$, where manifold structures become linearly separable.
+
+In parallel, Tenenbaum et al. \cite{tenenbaum2000global} demonstrated in Isomap that global geometric structures can be faithfully recovered by approximating geodesic distances. By computing the shortest path $d_G(\mathbf{x}_i, \mathbf{x}_j)$ between all sample pairs over a sparse $k$-NN graph using Dijkstra's algorithm, geodesic metrics reflect the true distance traversed along the manifold surface, preventing ambient shortcuts across empty space.
+
+While kernel methods (such as Kernel PCA and Kernel $K$-Means) map data into high-dimensional Reproducing Kernel Hilbert Spaces (RKHS) via non-linear feature maps $\Phi(\mathbf{x})$, selecting an appropriate static kernel function (e.g., Gaussian RBF bandwidth $\gamma$) without label supervision remains notoriously challenging. To address this, Zhuang et al. \cite{zhuang2011unsupervised} proposed Unsupervised Multiple Kernel Learning (UMKL). UMKL parameterizes a combined kernel as a convex combination of $M$ pre-defined candidate base kernels $K(\mathbf{x}_i, \mathbf{x}_j) = \sum_{m=1}^M \mu_m K_m(\mathbf{x}_i, \mathbf{x}_j)$, constrained to the probability simplex $\sum_m \mu_m = 1, \mu_m \ge 0$. 
+While kernel methods (such as Kernel PCA and Multiple Kernel $K$-Means \cite{liu2016multiple}) map data into high-dimensional Reproducing Kernel Hilbert Spaces (RKHS) via non-linear feature maps $\Phi(\mathbf{x})$, selecting an appropriate static kernel function (e.g., Gaussian RBF bandwidth $\gamma$) without label supervision remains notoriously challenging. To address this, Zhuang et al. \cite{zhuang2011unsupervised} proposed Unsupervised Multiple Kernel Learning (UMKL). UMKL parameterizes a combined kernel as a convex combination of $M$ pre-defined candidate base kernels $K(\mathbf{x}_i, \mathbf{x}_j) = \sum_{m=1}^M \mu_m K_m(\mathbf{x}_i, \mathbf{x}_j)$, constrained to the probability simplex $\sum_m \mu_m = 1, \mu_m \ge 0$. 
+
+The core contribution of UMKL was introducing a continuous dual-loss objective function:
+\begin{equation}
+    J(\boldsymbol{\mu}) = J_{\text{rec}}(\boldsymbol{\mu}) + \gamma \cdot J_{\text{dist}}(\boldsymbol{\mu}),
+\end{equation}
+where $J_{\text{rec}}$ penalizes local neighborhood reconstruction errors (grounded in the LLE principle \cite{roweis2000nonlinear}), while $J_{\text{dist}}$ penalizes discrepancies with a target metric matrix over the graph. 
+
+However, classical UMKL faces a structural expressivity limitation: it is confined to optimizing linear mixture weights $\mu_m$ over a fixed, discrete dictionary of static base kernels (typically RBF kernels with varying bandwidths). UMKL cannot continuously deform or reshape the underlying feature mapping function itself. If none of the candidate kernels adequately separates the manifold geometry, linear combinations on the simplex cannot synthesize new topological transformations.
+
+\subsection{Parameterized Quantum Kernels and the Metz Optimization Dilemma}
+\label{subsec:quantum_kernels_metz}
+
+In parallel to classical non-linear embeddings, quantum computing introduces parameterized Hilbert-space representations with representational properties inaccessible to standard classical kernels \cite{biamonte2017quantum, cerezo2021variational}. Schuld and Killoran \cite{schuld2019quantum} established that encoding classical data $\mathbf{x} \in \mathbb{R}^D$ into quantum state vectors $|\psi(\mathbf{x}, \theta)\rangle = U(\mathbf{x}, \theta)|0\rangle^{\otimes n}$ via a Parameterized Quantum Circuit (PQC) implicitly defines a feature map $\Phi: \mathcal{X} \to \mathcal{H}$ into a $2^n$-dimensional complex Hilbert space. The inner product between two prepared quantum states yields a transition probability (state fidelity) kernel:
+\begin{equation}
+    K_\theta(\mathbf{x}_i, \mathbf{x}_j) = |\langle \psi(\mathbf{x}_i, \theta) | \psi(\mathbf{x}_j, \theta) \rangle|^2,
+\end{equation}
+which is symmetric, positive semi-definite, and satisfies Mercer's conditions \cite{havlicek2019supervised}.
+
+Recent theoretical and empirical investigations have demonstrated that quantum kernels can offer provable expressivity advantages over classical kernels on tailored data distributions \cite{huang2021power, kubler2021inductive}. By tuning variational parameters $\theta \in \mathbb{R}^{|\theta|}$ in the ansatz, the quantum feature map continuously deforms the inner-product geometry of the state space, optimizing kernel alignments to match complex geometric structures \cite{hubregtsen2022training}. Analytical derivatives $\nabla_\theta K_\theta$ can be evaluated on quantum hardware via the parameter-shift rule \cite{schuld2019evaluating}, providing exact gradient information without numerical discretization.
+
+Despite these advantages in supervised learning (e.g., Quantum Support Vector Machines), extending variational quantum kernels to strictly unsupervised clustering has remained a persistent open challenge. Metz \cite{metz2022training} performed an in-depth investigation into training quantum kernels for clustering algorithms. Seeking to train the ansatz without labels, Metz investigated optimizing internal clustering validation indices directly, including the Davies-Bouldin Index (DBI) and the Calinski-Harabasz Index (CHI). 
+
+However, as formally reported in \cite{metz2022training}, this direct approach encountered a fundamental mathematical barrier:
+\begin{enumerate}
+    \item \textbf{Discontinuous and Piecewise-Constant Loss Landscapes:} Internal validation metrics (such as DBI, CHI, or Silhouette) depend explicitly on discrete cluster assignment vectors $\hat{y} \in \{1, \dots, K\}^N$ produced by downstream algorithms like $K$-Means. For infinitesimal perturbations $d\theta$, hard cluster assignments remain completely invariant almost everywhere, changing only abruptly across non-differentiable decision boundaries.
+    \item \textbf{Vanishing Parameter-Shift Gradients:} Because the loss surface is piecewise constant, the analytical gradient evaluated via the parameter-shift rule vanishes identically ($\nabla_\theta J \approx \mathbf{0}$) throughout the parameter landscape. This creates vast zero-gradient optimization plateaus where gradient-based optimizers (such as Adam, SGD, or COBYLA) cannot establish descent directions.
+\end{enumerate}
+
+Faced with this zero-gradient barrier, earlier efforts were forced to abandon strictly unsupervised variational training, reverting instead to supervised Kernel Target Alignment (KTA) using external ground-truth labels \cite{metz2022training, hubregtsen2022training}, or restricting the quantum pipeline to fixed, untrained data encodings. Developing a fully continuous, differentiable, and strictly unsupervised optimization paradigm for variational quantum circuits has remained an unresolved requirement.
+
+\subsection{Recent Landscape in Quantum Clustering and Positioning of UQKL}
+\label{subsec:recent_landscape_positioning}
+
+Recent contributions in quantum machine learning have sought to expand the scope of quantum clustering while grappling with the optimization dilemma. Slabbert et al. \cite{slabbert2025quantum} explored Quantum Spectral Clustering by contrasting parameterized Quantum Kernels (pQK) against neuromorphic quantum leaky integrate-and-fire (QLIF) architectures. While demonstrating that quantum spectral projection can capture complex topological structures, their variational tuning relied on supervised grid search over external Kernel Target Alignment (KTA) with known ground-truth labels, underscoring that prior quantum spectral frameworks lacked a viable unsupervised training mechanism.
+
+From an architectural perspective, Simen et al. \cite{simen2025quenched} demonstrated that non-equilibrium quench dynamics in spin-glass quantum models generate rich, high-dimensional feature spaces capable of capturing complex non-linear data distributions, outperforming classical baselines by substantial margins. Similarly, Salehi et al. \cite{salehi2025unsupervised} leveraged the Deterministic Quantum Computation with One Clean Qubit (DQC1) paradigm to estimate quantum Rényi-2 entropy for non-parametric density-based clustering, bypassing classical Parzen windows. However, these formulations operate on static quantum mappings without adaptive representation learning or topological manifold graph regularization.
+
+The proposed \methodname\ framework directly resolves these complementary bottlenecks:
+\begin{enumerate}
+    \item \textbf{Resolution of the Metz Unsupervised Barrier:} By adapting the continuous dual objective of Zhuang et al. \cite{zhuang2011unsupervised} to variational quantum circuits, \methodname\ replaces discrete cluster evaluation with smooth Hilbert-space state transition fidelities $K_\theta(\mathbf{x}_i, \mathbf{x}_j)$. This ensures non-zero, informative analytical parameter-shift gradients $\nabla_\theta J_{\text{total}}$ across the entire parameter space $\theta \in \mathbb{R}^{30n}$, eliminating reliance on supervised KTA or label guidance.
+    \item \textbf{Transcendence of the Classical UMKL Simplex Bottleneck:} Unlike classical UMKL \cite{zhuang2011unsupervised}, which is constrained to linear combinations of static RBF kernels on a probability simplex, \methodname\ continuously optimizes the non-linear rotational parameters of a multi-layer entangling quantum ansatz, dynamically deforming the feature representation.
+    \item \textbf{Manifold-Adaptive Geodesic Regularization (\methodgeo):} By substituting straight-line Euclidean metrics with geodesic shortest paths over neighborhood graphs ($M_{\text{geo}}$), \methodgeo\ prevents spatial shortcuts across empty ambient voids, allowing the quantum feature map to untangle non-convex concentric and interleaving manifolds into linearly separable spectral clusters.
+\end{enumerate}
+
+Table~\ref{tab:literature_positioning} summarizes the methodological positioning of \methodname\ relative to key classical and quantum clustering paradigms in the literature.
+
+\begin{table}[H]
+\centering
+\caption{Methodological positioning of \methodname\ relative to classical manifold learning, multiple kernel learning, and contemporary quantum clustering literature.}
+\label{tab:literature_positioning}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.9cm} >{\centering\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Framework} & \textbf{Supervision} & \textbf{Objective Formulation} & \textbf{Metric Guidance} & \textbf{Trainable VQC?} \\
+\midrule
+Classical UMKL \cite{zhuang2011unsupervised} & Unsupervised & Local LLE reconstruction + global metric dispersion & Euclidean ($M_{\text{euc}}$) & No \newline (Simplex weights) \\
+\addlinespace[3pt]
+Metz Supervised \cite{metz2022training} & Supervised & Kernel Target Alignment (KTA) with class labels & Labels ($Y Y^T$) & Yes \newline (Parameter-shift) \\
+\addlinespace[3pt]
+Metz Unsupervised \cite{metz2022training} & Unsupervised & Discrete cluster indices (Davies-Bouldin / CHI) & Centroids & \textbf{No} \newline ($\nabla_\theta J \approx \mathbf{0}$) \\
+\addlinespace[3pt]
+Quantum Spectral \cite{slabbert2025quantum} & Semi-sup. & Grid-search alignment over external class labels & Labels ($Y Y^T$) & No \newline (Grid search) \\
+\addlinespace[3pt]
+DQC1 Clustering \cite{salehi2025unsupervised} & Unsupervised & Static quantum R\'enyi-2 entropy estimation & Non-param. & No \newline (Static circuit) \\
+\midrule
+\textbf{\methodeuc} (Ours) & \textbf{Unsupervised} & \textbf{Continuous dual loss} ($J_{\text{rec}} + \gamma J_{\text{dist}}$) & \textbf{Euclidean} ($M_{\text{euc}}$) & \textbf{Yes} \newline (Parameter-shift) \\
+\addlinespace[3pt]
+\textbf{\methodgeo} (Ours) & \textbf{Unsupervised} & \textbf{Continuous dual loss} ($J_{\text{rec}} + \gamma J_{\text{dist}}$) & \textbf{Geodesic} ($M_{\text{geo}}$) & \textbf{Yes} \newline (Parameter-shift) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

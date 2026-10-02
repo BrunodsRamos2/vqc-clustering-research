@@ -1,6 +1,9 @@
 \documentclass[preprint,12pt]{elsarticle}
 
+\usepackage[T1]{fontenc}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{float}
@@ -10,6 +13,15 @@
 \newcommand{\methodname}{UQKL}
 \newcommand{\methodeuc}{UQKL-Euc}
 \newcommand{\methodgeo}{UQKL-Geo}
+
+% Float placement optimization to ensure document continuity
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
 
 % Remover roda pé
 \makeatletter
@@ -44,6 +56,7 @@
             country={Brazil}}
 
 \begin{abstract}
+Unsupervised clustering on complex, non-linear manifolds poses a fundamental challenge for classical pattern recognition algorithms, which often suffer from straight-line Euclidean shortcuts across ambient voids. While Parameterized Quantum Circuits (PQCs) offer rich Hilbert-space feature representations, training quantum kernels without supervision has remained an open dilemma: direct optimization of discrete clustering validation indices (such as Davies-Bouldin or Calinski-Harabasz) produces piecewise-constant loss landscapes with vanishing parameter-shift gradients ($\nabla_\theta J \approx \mathbf{0}$), precluding gradient-based convergence. In this work, we propose Unsupervised Quantum Kernel Learning (\methodname), a data-driven variational framework that establishes a continuous, analytically differentiable dual objective defined directly over quantum state fidelities. Inspired by manifold learning principles, \methodname\ balances local topological reconstruction against global metric dispersion, enabling exact gradient optimization via the parameter-shift rule without external labels. To untangle non-convex manifold structures, our primary instantiation (\methodgeo) incorporates scale-normalized geodesic shortest-path distances over neighborhood graphs, penalizing Euclidean shortcuts and aligning the quantum feature space with intrinsic data geometry. We evaluate \methodname\ through an extensive Monte Carlo protocol across 16 benchmark datasets (6 synthetic manifold datasets and 10 real-world domains) over 30 independent stochastic runs ($N=30$). Rigorous inferential hypothesis testing and non-parametric critical difference ranking confirm that \methodgeo\ significantly outperforms classical baselines (including $K$-Means, Spectral Clustering, and Unsupervised Multiple Kernel Learning) as well as untrained quantum kernels ($p < 0.001$). These findings demonstrate that continuous geometric regularization provides a viable, label-free pathway for variational quantum representation learning on near-term quantum architectures.
 \end{abstract}
 
 \begin{keyword}

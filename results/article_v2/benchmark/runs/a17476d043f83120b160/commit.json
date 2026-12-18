@@ -1,0 +1,50 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "digits",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 10,
+      "use_pca": true,
+      "distance_metric": "euclidean",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 46,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "ukml_classical",
+    "id": "a17476d043f83120b160",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/digits/ukml_classical_L10_g1.0_seed46",
+    "source_files": {
+      "metrics.json": "fe48fcdfdd6b569177abc8b209dc17682ba9c7f4c69c0847bab174418feb0d71",
+      "checkpoint.json": "d0073441aadbdac9fb0fcfe74c5f4a378b63a8cc9313fa4872ce5e6d26c9458f",
+      "arrays.npz": "2b662bdebaa8fce0771d573fbbd398258038ddde2c2f08684c5bb45a01339b02",
+      "config.json": "ecd82275fd2d3cdf73f3aacce99be61716e27e41d560a65d4e2b3ef30263074d",
+      "history.csv": "5300a2b7e4ac9cdce62986c719b7a8c297ccdce5178aff692d6e566e7d109959"
+    }
+  },
+  "files": {
+    "metrics.json": "a399cea2db0d297e68235a3d9b56af850ed13a216dc84bdc1ce4cc2bb24a545a",
+    "checkpoint.json": "d0073441aadbdac9fb0fcfe74c5f4a378b63a8cc9313fa4872ce5e6d26c9458f",
+    "arrays.npz": "2b662bdebaa8fce0771d573fbbd398258038ddde2c2f08684c5bb45a01339b02",
+    "config.json": "ecd82275fd2d3cdf73f3aacce99be61716e27e41d560a65d4e2b3ef30263074d",
+    "history.csv": "5300a2b7e4ac9cdce62986c719b7a8c297ccdce5178aff692d6e566e7d109959"
+  }
+}

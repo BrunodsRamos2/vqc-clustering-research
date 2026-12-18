@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "ecoli",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 8,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 43,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "b40d975ba5e83870580e",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/ecoli/kernel_kmeans_L10_g1.0_seed43",
+    "source_files": {
+      "metrics.json": "dab9eb303b1eedd86163575f842cd3db70811164e6f7ac5eed7009739652c79e",
+      "arrays.npz": "01d464ae2a84d0670a53d8610a8b5cab4262a82bcbba1fbec3cfe25b0bbac001",
+      "config.json": "832c93f159c0c4da2900a37f794d8683574461ebc096a2938f78c4907fc2795b"
+    }
+  },
+  "files": {
+    "metrics.json": "d98f80118eebfb5aa7c26cdf865966b2de97ea8dc633a41cd62511dd59117b9c",
+    "arrays.npz": "01d464ae2a84d0670a53d8610a8b5cab4262a82bcbba1fbec3cfe25b0bbac001",
+    "config.json": "832c93f159c0c4da2900a37f794d8683574461ebc096a2938f78c4907fc2795b"
+  }
+}

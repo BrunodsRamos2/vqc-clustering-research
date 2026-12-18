@@ -1,0 +1,5 @@
+{
+  "best_epoch": 105,
+  "best_loss": 0.02977779321372509,
+  "stop_reason": "early_stopping"
+}

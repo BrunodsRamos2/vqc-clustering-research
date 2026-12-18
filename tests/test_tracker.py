@@ -1,5 +1,5 @@
 import os
-import shutil
+import tempfile
 import unittest
 import numpy as np
 from pathlib import Path
@@ -8,13 +8,11 @@ from src.tracker import ExperimentTracker
 
 class TestExperimentTracker(unittest.TestCase):
     def setUp(self):
-        self.test_dir = Path("test_results_tmp")
-        if self.test_dir.exists():
-            shutil.rmtree(self.test_dir)
+        self.temporary = tempfile.TemporaryDirectory(prefix='uqkl-tracker-test-')
+        self.test_dir = Path(self.temporary.name)
 
     def tearDown(self):
-        if self.test_dir.exists():
-            shutil.rmtree(self.test_dir)
+        self.temporary.cleanup()
 
     def test_tracker_pipeline(self):
         tracker = ExperimentTracker(base_dir=self.test_dir)

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "unit_tests": 45,
+  "backend": "passed",
+  "historical_evaluations": 4260,
+  "core_analysis": "complete",
+  "supplementary_integration": "passed",
+  "integration_audit": "passed",
+  "source_sha256": "48be957502974426c3dd9366359f0661cdc100dcb6d7b0a4a6a9a3ed6d2e740f",
+  "new_training_runs_planned": 1825,
+  "new_untrained_evaluations_planned": 250,
+  "full_suite_executed": false
+}

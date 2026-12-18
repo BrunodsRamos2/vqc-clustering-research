@@ -1,0 +1,52 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 56,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqvl_ka_geodesic",
+    "id": "62fe783dadf1a881d631",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/moons/uqkl_geo_L10_g1.0_seed56",
+    "source_files": {
+      "metrics.json": "b92d0a1cb8d814395c18d114645f52938a1a94f029d52211e22c3daf4ec68c94",
+      "checkpoint.json": "4829b02df7ce5a7e169cee8d277bb1bba01c0e917eaca029d2f9f83357902551",
+      "arrays.npz": "80db8dce7b3d5edf583210cbe66ec18da85078ac21511eac6a5042d4908e6646",
+      "config.json": "006b54d9d5fc6fd1fc6c43759d1ac416fd612de7a5245b92dad20f9df9ec8667",
+      "history.csv": "049dc903b76ad574ee4b593c3fc0a61ac5ee74b906e5720335ee8ad934140f69",
+      "diagnostics.csv": "5e6cd61bd377669fece5f1b454e7909e2efea1193493d324b66ba2cb359c2a4e"
+    }
+  },
+  "files": {
+    "metrics.json": "3d796605dc8bc81ecc4d36b81b9c243056888690940a806569e65677d58b9c03",
+    "checkpoint.json": "4829b02df7ce5a7e169cee8d277bb1bba01c0e917eaca029d2f9f83357902551",
+    "arrays.npz": "80db8dce7b3d5edf583210cbe66ec18da85078ac21511eac6a5042d4908e6646",
+    "config.json": "006b54d9d5fc6fd1fc6c43759d1ac416fd612de7a5245b92dad20f9df9ec8667",
+    "history.csv": "049dc903b76ad574ee4b593c3fc0a61ac5ee74b906e5720335ee8ad934140f69",
+    "diagnostics.csv": "5e6cd61bd377669fece5f1b454e7909e2efea1193493d324b66ba2cb359c2a4e"
+  }
+}

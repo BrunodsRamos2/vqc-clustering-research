@@ -1,0 +1,48 @@
+{
+  "task": {
+    "stage": "runtime",
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "euclidean",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 43,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqkl_euc",
+    "method": "mlp",
+    "infinity_factor": 2,
+    "reference_run": "results/article_v2/ablation/runs/2f17e95829cd936f5aa4",
+    "reference_commit_sha256": "64c75346c609b7679168aa2982e33bb39731101d5c30ef7675a8fdcc600fa323",
+    "id": "fb83b85d05041b2dd2cf"
+  },
+  "origin": {
+    "kind": "revision_executed",
+    "reference_run": "results/article_v2/ablation/runs/2f17e95829cd936f5aa4"
+  },
+  "files": {
+    "metrics.json": "286c134fd9dbcd328748582e38aa7e7daef760bc9e7bda579e5ce1698a61b955",
+    "checkpoint.json": "f7605724113101089f0a6a0b9ef8979b50961ab0e840f561b6c052db7180f279",
+    "arrays.npz": "19a5f0cdf2c6800241edbaf2d5e0a3748eb5c375dc9e5c11b0d55c3b82b3b1d2",
+    "config.json": "1fb34da1abd3a1c9587320f6584e79af30a3957d14be5d26ea536ccdc5ae5014",
+    "history.csv": "1bc925681e705f00986c528121d2702274f80338b21eaae0b090c28c56caf449",
+    "protocol.json": "21d0c2b4cce4716f5276ce58d8712c59c9c5506570da8bd138583b53574da328"
+  }
+}

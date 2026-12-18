@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Visualizar Paper PDF no Visualizador Padrão (macOS Preview)",
+      "type": "shell",
+      "command": "open \"${workspaceFolder}/paper/elsarticle-template-num.pdf\"",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "label": "Compilar Paper (latexmk)",
+      "type": "shell",
+      "command": "export PATH=\"/Library/TeX/texbin:/opt/homebrew/bin:$PATH\" && cd \"${workspaceFolder}/paper\" && latexmk -pdf -synctex=1 -interaction=nonstopmode elsarticle-template-num.tex",
+      "problemMatcher": "$latex",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Compilar Paper (pdflatex + bibtex)",
+      "type": "shell",
+      "command": "export PATH=\"/Library/TeX/texbin:/opt/homebrew/bin:$PATH\" && cd \"${workspaceFolder}/paper\" && pdflatex -synctex=1 -interaction=nonstopmode elsarticle-template-num.tex && bibtex elsarticle-template-num && pdflatex -synctex=1 -interaction=nonstopmode elsarticle-template-num.tex && pdflatex -synctex=1 -interaction=nonstopmode elsarticle-template-num.tex",
+      "problemMatcher": "$latex"
+    }
+  ]
+}

@@ -9,10 +9,16 @@ dependencies = [
     "jupyter>=1.1.1",
     "matplotlib>=3.11.0",
     "notebook>=7.6.0",
+    "pandas>=2.0.0",
     "pennylane>=0.45.0",
     "pennylane-lightning>=0.45.0",
-    "pennylane-lightning-gpu>=0.45.0",
     "scikit-learn>=1.9.0",
     "scikit-posthocs>=0.14.0",
+    "scipy>=1.11.0",
     "torch>=2.12.1",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "pennylane-lightning-gpu>=0.45.0; sys_platform == 'linux'",
 ]

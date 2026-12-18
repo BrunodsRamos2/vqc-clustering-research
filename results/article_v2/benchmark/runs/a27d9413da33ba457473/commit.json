@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "wine",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 3,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 62,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_geo",
+    "id": "a27d9413da33ba457473",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/wine/spectral_geo_L10_g1.0_seed62",
+    "source_files": {
+      "metrics.json": "85009b5a80986b802d84cff454c1af7b2e2fe95c507ad88a86c4b3772a338a74",
+      "arrays.npz": "bf6e157113b7d6391fda9adc346e3a04d016b304c8415dc6752d930742bb0692",
+      "config.json": "65d4df740158a49bfcb744604d31995fb3b7076667fd7da99781ef33068fcf43"
+    }
+  },
+  "files": {
+    "metrics.json": "6060acde8187f2b2d0ec177929fc52a8a28eef8aa3bc0e7a44505699937456de",
+    "arrays.npz": "bf6e157113b7d6391fda9adc346e3a04d016b304c8415dc6752d930742bb0692",
+    "config.json": "65d4df740158a49bfcb744604d31995fb3b7076667fd7da99781ef33068fcf43"
+  }
+}

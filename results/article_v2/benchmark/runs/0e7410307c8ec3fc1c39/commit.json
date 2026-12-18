@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "vehicle",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 4,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 69,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "0e7410307c8ec3fc1c39",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/vehicle/kernel_kmeans_L10_g1.0_seed69",
+    "source_files": {
+      "metrics.json": "1268226dd044b5a3a907686f9c84b2447c35c88d18c70fbffe3cbd6a3ae94b5a",
+      "arrays.npz": "5461075a6065f6ecdff44d2fad832aed6112c9a7fc41b1bade3b11a428593de4",
+      "config.json": "e4b42c8acd0dd662c60da500ee894c0235393f5f18a2fab5737706eefddc5f50"
+    }
+  },
+  "files": {
+    "metrics.json": "c6eab74acf563531da7283ba7b57f44244e0fde06b3ec8dcd3cd102b5da2b22b",
+    "arrays.npz": "5461075a6065f6ecdff44d2fad832aed6112c9a7fc41b1bade3b11a428593de4",
+    "config.json": "e4b42c8acd0dd662c60da500ee894c0235393f5f18a2fab5737706eefddc5f50"
+  }
+}

@@ -1,0 +1,41 @@
+\begin{longtable}{lllllllllll}
+\caption{Evaluated steps, best checkpoint and stopping rates. Time in seconds; ablation time includes diagnostics.}\label{tab:table_ablation_optimization}\\
+\hline
+dataset & model & n & mean\_steps & std\_steps & mean\_best\_epoch & initial\_checkpoint\_rate & early\_stopping\_rate & max\_epochs\_rate & mean\_time & mean\_diagnostic\_time \\
+\hline
+\endfirsthead
+dataset & model & n & mean\_steps & std\_steps & mean\_best\_epoch & initial\_checkpoint\_rate & early\_stopping\_rate & max\_epochs\_rate & mean\_time & mean\_diagnostic\_time \\
+\hline
+\endhead
+breast\_cancer & Full-Euc & 30 & 44.87 & 36.36 & 20.07 & 0.03333 & 1 & 0 & 41.16 & 21.52 \\
+breast\_cancer & Dist Only-Euc & 30 & 26.4 & 4.702 & 1.4 & 0.5667 & 1 & 0 & 11.89 & 0 \\
+breast\_cancer & Full-Geo & 30 & 52.33 & 39.79 & 27.4 & 0.06667 & 1 & 0 & 47.84 & 25 \\
+breast\_cancer & Dist Only-Geo & 30 & 31.3 & 25.87 & 6.3 & 0.4667 & 1 & 0 & 14.02 & 0 \\
+breast\_cancer & Rec Only & 30 & 27.63 & 2.251 & 2.667 & 0 & 1 & 0 & 12.41 & 0 \\
+breast\_cancer & Untrained & 30 & 0 & 0 & 0 & 1 & 0 & 0 & 0.2113 & 0 \\
+circles & Full-Euc & 30 & 105.9 & 52.81 & 85 & 0 & 0.8667 & 0.1333 & 23.09 & 12 \\
+circles & Dist Only-Euc & 30 & 105.6 & 53.63 & 84.1 & 0 & 0.8333 & 0.1667 & 11.1 & 0 \\
+circles & Full-Geo & 30 & 175.2 & 35.52 & 161.6 & 0 & 0.5 & 0.5 & 38.01 & 19.75 \\
+circles & Dist Only-Geo & 30 & 175.6 & 36.89 & 161.8 & 0 & 0.4667 & 0.5333 & 18.38 & 0 \\
+circles & Rec Only & 30 & 25 & 0 & 0 & 1 & 1 & 0 & 2.742 & 0 \\
+circles & Untrained & 30 & 0 & 0 & 0 & 1 & 0 & 0 & 0.06473 & 0 \\
+digits & Full-Euc & 30 & 28.93 & 13.63 & 3.967 & 0.03333 & 1 & 0 & 26.92 & 14.06 \\
+digits & Dist Only-Euc & 30 & 27.13 & 3.451 & 2.133 & 0.1333 & 1 & 0 & 12.21 & 0 \\
+digits & Full-Geo & 30 & 34.07 & 23.85 & 9.433 & 0 & 1 & 0 & 31.52 & 16.46 \\
+digits & Dist Only-Geo & 30 & 30.8 & 15.37 & 5.8 & 0 & 1 & 0 & 13.82 & 0 \\
+digits & Rec Only & 30 & 25.6 & 0.855 & 0.6 & 0.6333 & 1 & 0 & 11.56 & 0 \\
+digits & Untrained & 30 & 0 & 0 & 0 & 1 & 0 & 0 & 0.219 & 0 \\
+moons & Full-Euc & 30 & 113.7 & 49.64 & 91.2 & 0 & 0.9 & 0.1 & 25.02 & 13.01 \\
+moons & Dist Only-Euc & 30 & 115.7 & 50.27 & 93.8 & 0 & 0.8667 & 0.1333 & 12.25 & 0 \\
+moons & Full-Geo & 30 & 136.3 & 50.36 & 117.6 & 0 & 0.7333 & 0.2667 & 29.98 & 15.6 \\
+moons & Dist Only-Geo & 30 & 136.6 & 50.35 & 118.4 & 0 & 0.7 & 0.3 & 14.48 & 0 \\
+moons & Rec Only & 30 & 25.43 & 2.192 & 0.4333 & 0.9333 & 1 & 0 & 2.837 & 0 \\
+moons & Untrained & 30 & 0 & 0 & 0 & 1 & 0 & 0 & 0.06653 & 0 \\
+wine & Full-Euc & 30 & 31.17 & 17.51 & 6.167 & 0.06667 & 1 & 0 & 24.82 & 12.88 \\
+wine & Dist Only-Euc & 30 & 28.33 & 6.354 & 3.333 & 0.06667 & 1 & 0 & 10.62 & 0 \\
+wine & Full-Geo & 30 & 30.93 & 22.7 & 5.967 & 0.06667 & 1 & 0 & 23.87 & 12.42 \\
+wine & Dist Only-Geo & 30 & 26.87 & 0.9371 & 1.867 & 0.06667 & 1 & 0 & 10.1 & 0 \\
+wine & Rec Only & 30 & 25.7 & 1.022 & 0.7333 & 0.5333 & 1 & 0 & 9.679 & 0 \\
+wine & Untrained & 30 & 0 & 0 & 0 & 1 & 0 & 0 & 0.188 & 0 \\
+\hline
+\end{longtable}

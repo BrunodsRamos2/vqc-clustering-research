@@ -1,0 +1,56 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 46,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "mlp_rbf_geo",
+    "architecture": {
+      "kind": "tanh_mlp_rbf_v1",
+      "input_dimension": 4,
+      "output_dimension": 4,
+      "hidden_dimension": 13,
+      "parameters": 117,
+      "reference_quantum_parameters": 120,
+      "rbf_width": 1.0,
+      "output_bias": false,
+      "initialization": "linear_fan_in_uniform"
+    },
+    "reference_run": "results/article_v2/benchmark/runs/0f2c5b46db3f35df2a49",
+    "reference_commit_sha256": "3ab027a22303d17c3cbf866a6c8e8cf0ba26a3ea7e121bf2c97b4c8f72de8b34",
+    "id": "95acd07369d9cb07d779"
+  },
+  "origin": {
+    "kind": "classical_mlp_executed",
+    "reference_run": "results/article_v2/benchmark/runs/0f2c5b46db3f35df2a49"
+  },
+  "files": {
+    "metrics.json": "4dd94e693fba7d5c07b3e12135c9f5e3dd4b3adbe1bb2218ff8680c6765e753f",
+    "checkpoint.json": "c12a520521abbb159c212022ad684e92be6ceda9f58ed6d084e43682ba88df17",
+    "arrays.npz": "5c3c09dc13cef196b729b6639d6fdc0bafacfc050dfe84c5f732e7d604fe2c3a",
+    "config.json": "4c398ed69d3bccc90728ab3e1e53d4430df4bc93a42b68c627f94d8726d7828f",
+    "history.csv": "9458e4f9c6325f10c88f1ff7689356f10afe7d4c46c1f50ba7565a6d2e4cbe20",
+    "architecture.json": "7f03e8e1ec69e53ef26aa2c1454d45a16f1232cf58414aec045db7de16a5a407"
+  }
+}

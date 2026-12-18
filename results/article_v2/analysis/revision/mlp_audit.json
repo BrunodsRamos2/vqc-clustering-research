@@ -1,0 +1,10 @@
+{
+  "evaluations_verified": 1440,
+  "trained": 960,
+  "untrained": 480,
+  "original_source_sha256": "84ea13cf51862b57aba70868f1d352c94942e575faeedd65286f728f3d09b7a5",
+  "status": "passed",
+  "aggregate_unit": "16 dataset means",
+  "difference": "classical minus quantum",
+  "family": "two geometry contrasts, distinct from original seven-model tests"
+}

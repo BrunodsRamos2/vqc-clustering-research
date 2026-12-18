@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 42,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_rbf",
+    "id": "ee87523e43438a717c11",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/breast_cancer/spectral_rbf_L10_g1.0_seed42",
+    "source_files": {
+      "metrics.json": "a9fef7ec1aa7e080e8d17d416d6976ef442d008de5379e484f4f138802a2f83a",
+      "arrays.npz": "8e9a0cf3223df8e14a188b559257be501933cc0bc124a6482c800f5060fc67f9",
+      "config.json": "2d0b75b98be931d282676b12007604f777028a6ea530f7fd84e4c04ab25ce01d"
+    }
+  },
+  "files": {
+    "metrics.json": "52502d00ba5564c9a13cbad376e677af181a32b76029ba91050736fc6fc15ab8",
+    "arrays.npz": "8e9a0cf3223df8e14a188b559257be501933cc0bc124a6482c800f5060fc67f9",
+    "config.json": "2d0b75b98be931d282676b12007604f777028a6ea530f7fd84e4c04ab25ce01d"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 51,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqvl_ka_geodesic",
+    "id": "7fcd3356face15d51347",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/moons/uqkl_geo_L10_g1.0_seed51",
+    "source_files": {
+      "metrics.json": "bfc203e467a1c0de923fedcb3534df3fc9db46c41f96ce70cbc6b8f948abae0b",
+      "checkpoint.json": "ecddbae5f5316f260df91016c3e923db6920468ca3d9de229df606f29bd56885",
+      "arrays.npz": "a75be3194307103925cf82d228dc46ada56a146fc92d2b64167d22876f29812b",
+      "config.json": "78f9f0027474c8ef7f01d6936e205c460ff77cf63cdf10190c2d465ec099a0d1",
+      "history.csv": "a1605ebc5798d8bb8978aea859d40af0306fbe08df5449d1122601d24bb97723",
+      "diagnostics.csv": "f303e3c655141c07ac0ca006675d45551dd8f6c953d6907ddb7fb0426d051497"
+    }
+  },
+  "files": {
+    "metrics.json": "83deb34c1e9eba0f173511e7f2648981988ee9b07c237e8427d8ea5582589e29",
+    "checkpoint.json": "ecddbae5f5316f260df91016c3e923db6920468ca3d9de229df606f29bd56885",
+    "arrays.npz": "a75be3194307103925cf82d228dc46ada56a146fc92d2b64167d22876f29812b",
+    "config.json": "78f9f0027474c8ef7f01d6936e205c460ff77cf63cdf10190c2d465ec099a0d1",
+    "history.csv": "a1605ebc5798d8bb8978aea859d40af0306fbe08df5449d1122601d24bb97723",
+    "diagnostics.csv": "f303e3c655141c07ac0ca006675d45551dd8f6c953d6907ddb7fb0426d051497"
+  }
+}

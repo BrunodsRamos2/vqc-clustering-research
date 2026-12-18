@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "ionosphere",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 43,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_rbf",
+    "id": "0da602a86dbcaefb0a3b",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/ionosphere/spectral_rbf_L10_g1.0_seed43",
+    "source_files": {
+      "metrics.json": "1b37910effb64de61d4e1b8060b2f8ba03e125562cfdd49bc2c1db9837fb68ec",
+      "arrays.npz": "0ba8a50686185b920ee701263b18b383f8f3f3f4f758dd1cca4a512221512799",
+      "config.json": "61095a70b56bf7f516b9f4bf3f0f095f5f6c33c4f3df6497ec58d8351d0b343f"
+    }
+  },
+  "files": {
+    "metrics.json": "ba36d5fab76f323e10bb02449c4ec912a97773eaeeb5796c5dc39161ad2795cd",
+    "arrays.npz": "0ba8a50686185b920ee701263b18b383f8f3f3f4f758dd1cca4a512221512799",
+    "config.json": "61095a70b56bf7f516b9f4bf3f0f095f5f6c33c4f3df6497ec58d8351d0b343f"
+  }
+}

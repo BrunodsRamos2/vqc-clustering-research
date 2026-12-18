@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "ionosphere",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 44,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "51b4928db001da8e5398",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/ionosphere/kernel_kmeans_L10_g1.0_seed44",
+    "source_files": {
+      "metrics.json": "188e03065f09f5c93f66d156bcd12bfd0c23f56bf356c51eaf8f32fef548f1d9",
+      "arrays.npz": "cc5fd8b3eca243f90ed04bda4a2b91ec00791f96db68420c5bc9b555bc4461ad",
+      "config.json": "e1be60dcf4a574addfc2c9b8b1ae360f4611859063bead409c82384eca40093a"
+    }
+  },
+  "files": {
+    "metrics.json": "df0de20d3d79faad721da45a0bb06639c73bebc82e87caf3218b3400adfae8d0",
+    "arrays.npz": "cc5fd8b3eca243f90ed04bda4a2b91ec00791f96db68420c5bc9b555bc4461ad",
+    "config.json": "e1be60dcf4a574addfc2c9b8b1ae360f4611859063bead409c82384eca40093a"
+  }
+}

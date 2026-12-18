@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "collections": [
+    {
+      "block": "ablation",
+      "completed": 900,
+      "expected": 900,
+      "status": "complete"
+    },
+    {
+      "block": "benchmark",
+      "completed": 3360,
+      "expected": 3360,
+      "status": "complete"
+    },
+    {
+      "block": "depth",
+      "completed": 900,
+      "expected": 900,
+      "status": "complete"
+    },
+    {
+      "block": "gamma",
+      "completed": 500,
+      "expected": 500,
+      "status": "complete"
+    },
+    {
+      "block": "neighbors",
+      "completed": 400,
+      "expected": 400,
+      "status": "complete"
+    },
+    {
+      "block": "weight_decay",
+      "completed": 750,
+      "expected": 750,
+      "status": "complete"
+    }
+  ]
+}

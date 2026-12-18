@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "glass",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 6,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 63,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_rbf",
+    "id": "ccf40ea7744fdceb1cd3",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/glass/spectral_rbf_L10_g1.0_seed63",
+    "source_files": {
+      "metrics.json": "4f69d89933b89bda9f5dce147bff5451aca12812364c358179b781079ee49335",
+      "arrays.npz": "a86d413023f121806bf9ea5424f7413b0780cdfaa4fb6e15b7862f5d5fbb0566",
+      "config.json": "46abcd871cac0333efc27823da8566c971376f68b9e9ea4e39cc069b37c8d2a5"
+    }
+  },
+  "files": {
+    "metrics.json": "8b5516eadb3ab210c436d66a9a2002fb1aceafb24cb13af9bee61b9eb74b9a94",
+    "arrays.npz": "a86d413023f121806bf9ea5424f7413b0780cdfaa4fb6e15b7862f5d5fbb0566",
+    "config.json": "46abcd871cac0333efc27823da8566c971376f68b9e9ea4e39cc069b37c8d2a5"
+  }
+}

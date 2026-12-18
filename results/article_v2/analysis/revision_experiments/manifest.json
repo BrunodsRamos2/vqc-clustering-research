@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "sources_sha256": {
+    "results/article_v2/infinity_convention/manifest.json": "ba1037b17b40b55d6279fe9ee6d6cd553d9a0acc53c7e7d521c5c578c06fa2a2",
+    "results/article_v2/infinity_convention/tasks.json": "5ea5ca8f5b007430cbd3d154ca949664f5af05aecd2a69ee71497a986f1c04fc",
+    "results/article_v2/infinity_convention/runs_metrics.csv": "f34e382f444ac606fa791d5e77173facda9fc8f6deb779e644b8b4af0a50a178",
+    "results/article_v2/runtime_control/manifest.json": "6af85f4b5adf9168fbbf94b99078ff34a747c3005f388d9f61b0ce1c07e6aba9",
+    "results/article_v2/runtime_control/tasks.json": "c5075a460e1d6509b2597279388ab3acbfb25fb8f173042e4b1c1f6cdc4a9f09",
+    "results/article_v2/runtime_control/runs_metrics.csv": "398e9f36f5e0ec01c0b53e2a4acac01146c5837ee23120f5d32db43f2cae04cf",
+    "scripts/analyze_revision_experiments.py": "3985baafbb0ea34334e3dedcc49f37c15b7cb57f818ee6900277f5dae69deead"
+  },
+  "statistical_scope": "descriptive paired sensitivity and runtime"
+}

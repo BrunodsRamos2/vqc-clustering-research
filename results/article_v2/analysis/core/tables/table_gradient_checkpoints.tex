@@ -1,0 +1,21 @@
+\begin{longtable}{llllllllll}
+\caption{Full variants: diagnostics at each selected checkpoint. Gradients exclude Adam weight decay/adaptive update.}\label{tab:table_gradient_checkpoints}\\
+\hline
+dataset & model & rec & dist\_unweighted & dist\_weighted & grad\_rec\_norm & grad\_dist\_weighted\_norm & grad\_active\_norm & grad\_cosine & weight\_displacement \\
+\hline
+\endfirsthead
+dataset & model & rec & dist\_unweighted & dist\_weighted & grad\_rec\_norm & grad\_dist\_weighted\_norm & grad\_active\_norm & grad\_cosine & weight\_displacement \\
+\hline
+\endhead
+breast\_cancer & uqkl\_euc & 0.1146 & 0.01376 & 0.01376 & 0.02217 & 0.01516 & 0.02971 & 0.2139 & 1.95 \\
+breast\_cancer & uqkl\_geo & 0.1142 & 0.01542 & 0.01542 & 0.02009 & 0.01633 & 0.02892 & 0.2379 & 2.356 \\
+circles & uqkl\_euc & 0.007193 & 0.02813 & 0.02813 & 0.0001466 & 0.01759 & 0.01767 & 0.5582 & 3.438 \\
+circles & uqkl\_geo & 0.007079 & 0.03562 & 0.03562 & 0.0002533 & 0.02892 & 0.02903 & 0.4358 & 3.689 \\
+digits & uqkl\_euc & 0.09126 & 0.01466 & 0.01466 & 0.01196 & 0.01864 & 0.02537 & 0.2709 & 0.8879 \\
+digits & uqkl\_geo & 0.09116 & 0.01694 & 0.01694 & 0.01068 & 0.02133 & 0.02675 & 0.2794 & 1.225 \\
+moons & uqkl\_euc & 0.005729 & 0.02209 & 0.02209 & 0.0001506 & 0.01581 & 0.01588 & 0.5018 & 3.439 \\
+moons & uqkl\_geo & 0.005711 & 0.0313 & 0.0313 & 0.000153 & 0.02458 & 0.02463 & 0.3837 & 3.193 \\
+wine & uqkl\_euc & 0.09795 & 0.01744 & 0.01744 & 0.009059 & 0.02296 & 0.02639 & 0.2033 & 1.057 \\
+wine & uqkl\_geo & 0.09825 & 0.0134 & 0.0134 & 0.009163 & 0.02167 & 0.02449 & 0.1089 & 0.9627 \\
+\hline
+\end{longtable}

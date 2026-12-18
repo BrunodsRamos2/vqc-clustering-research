@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 56,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_knn",
+    "id": "d49373d3120af1453860",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/moons/spectral_knn_L10_g1.0_seed56",
+    "source_files": {
+      "metrics.json": "084ef44d20af181a0e339d469563d15dca797f7736956470853967c058419fa1",
+      "arrays.npz": "e5e8808e6e404a41ca898fad048df9a108e2b26a9b007bdf34206ae552ffc2ca",
+      "config.json": "006b54d9d5fc6fd1fc6c43759d1ac416fd612de7a5245b92dad20f9df9ec8667"
+    }
+  },
+  "files": {
+    "metrics.json": "14ca58427da2492b13b8c92875411e72b9c2dc909d1f63fc57428c8df8d16564",
+    "arrays.npz": "e5e8808e6e404a41ca898fad048df9a108e2b26a9b007bdf34206ae552ffc2ca",
+    "config.json": "006b54d9d5fc6fd1fc6c43759d1ac416fd612de7a5245b92dad20f9df9ec8667"
+  }
+}

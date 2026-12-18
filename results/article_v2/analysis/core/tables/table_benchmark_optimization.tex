@@ -1,0 +1,59 @@
+\begin{longtable}{lllllllllll}
+\caption{Evaluated steps, best checkpoint and stopping rates. Time in seconds; ablation time includes diagnostics.}\label{tab:table_benchmark_optimization}\\
+\hline
+dataset & model & n & mean\_steps & std\_steps & mean\_best\_epoch & initial\_checkpoint\_rate & early\_stopping\_rate & max\_epochs\_rate & mean\_time & mean\_diagnostic\_time \\
+\hline
+\endfirsthead
+dataset & model & n & mean\_steps & std\_steps & mean\_best\_epoch & initial\_checkpoint\_rate & early\_stopping\_rate & max\_epochs\_rate & mean\_time & mean\_diagnostic\_time \\
+\hline
+\endhead
+blobs & UQKL-Euc & 30 & 80.07 & 37.24 & 55.17 & 0 & 1 & 0 & 8.645 & 0 \\
+blobs & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02283 & 0 \\
+blobs & UQKL-Geo & 30 & 111.8 & 57.05 & 92.77 & 0 & 0.7667 & 0.2333 & 11.92 & 0 \\
+breast\_cancer & UQKL-Euc & 30 & 44.87 & 36.36 & 20.07 & 0.03333 & 1 & 0 & 21.47 & 0 \\
+breast\_cancer & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.03073 & 0 \\
+breast\_cancer & UQKL-Geo & 30 & 52.33 & 39.79 & 27.4 & 0.06667 & 1 & 0 & 24.95 & 0 \\
+circles & UQKL-Euc & 30 & 105.9 & 52.81 & 85 & 0 & 0.8667 & 0.1333 & 11.34 & 0 \\
+circles & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.0249 & 0 \\
+circles & UQKL-Geo & 30 & 175.2 & 35.52 & 161.6 & 0 & 0.5 & 0.5 & 18.64 & 0 \\
+digits & UQKL-Euc & 30 & 28.93 & 13.63 & 3.967 & 0.03333 & 1 & 0 & 14.74 & 0 \\
+digits & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.04037 & 0 \\
+digits & UQKL-Geo & 30 & 34.07 & 23.85 & 9.433 & 0 & 1 & 0 & 17.04 & 0 \\
+ecoli & UQKL-Euc & 30 & 33 & 25.31 & 8.033 & 0 & 1 & 0 & 14.78 & 0 \\
+ecoli & UMKL & 30 & 2.6 & 0.4983 & 2.6 & 0 & 0 & 0 & 0.0304 & 0 \\
+ecoli & UQKL-Geo & 30 & 28.47 & 5.111 & 3.467 & 0.03333 & 1 & 0 & 12.79 & 0 \\
+glass & UQKL-Euc & 30 & 46.5 & 41.81 & 22.27 & 0.03333 & 1 & 0 & 20.63 & 0 \\
+glass & UMKL & 30 & 2.267 & 0.4498 & 2.267 & 0 & 0 & 0 & 0.02494 & 0 \\
+glass & UQKL-Geo & 30 & 51.67 & 48.64 & 27.63 & 0.03333 & 0.9667 & 0.03333 & 22.82 & 0 \\
+ionosphere & UQKL-Euc & 30 & 30.2 & 16.87 & 5.2 & 0.1 & 1 & 0 & 13.54 & 0 \\
+ionosphere & UMKL & 30 & 3 & 0 & 3 & 0 & 0 & 0 & 0.03054 & 0 \\
+ionosphere & UQKL-Geo & 30 & 30.3 & 15.89 & 5.3 & 0.1 & 1 & 0 & 13.6 & 0 \\
+iris & UQKL-Euc & 30 & 29.87 & 13.28 & 4.867 & 0 & 1 & 0 & 10.96 & 0 \\
+iris & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.0192 & 0 \\
+iris & UQKL-Geo & 30 & 36.6 & 28.82 & 11.77 & 0 & 1 & 0 & 13.23 & 0 \\
+moons & UQKL-Euc & 30 & 113.7 & 49.64 & 91.2 & 0 & 0.9 & 0.1 & 12.09 & 0 \\
+moons & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02386 & 0 \\
+moons & UQKL-Geo & 30 & 136.3 & 50.36 & 117.6 & 0 & 0.7333 & 0.2667 & 14.44 & 0 \\
+parkinsons & UQKL-Euc & 30 & 38 & 28.83 & 13.03 & 0 & 1 & 0 & 16.42 & 0 \\
+parkinsons & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02253 & 0 \\
+parkinsons & UQKL-Geo & 30 & 36.8 & 21.37 & 11.87 & 0 & 1 & 0 & 16.02 & 0 \\
+pinwheel\_2d & UQKL-Euc & 30 & 67.33 & 46.04 & 43.23 & 0 & 0.9667 & 0.03333 & 14.8 & 0 \\
+pinwheel\_2d & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02369 & 0 \\
+pinwheel\_2d & UQKL-Geo & 30 & 88.27 & 51.81 & 65 & 0 & 0.9333 & 0.06667 & 19.7 & 0 \\
+sonar & UQKL-Euc & 30 & 30.17 & 18.15 & 5.2 & 0 & 1 & 0 & 13.7 & 0 \\
+sonar & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02369 & 0 \\
+sonar & UQKL-Geo & 30 & 31 & 21.9 & 6.033 & 0 & 1 & 0 & 14.03 & 0 \\
+three\_circles & UQKL-Euc & 30 & 96.77 & 45.63 & 74.07 & 0 & 0.9 & 0.1 & 10.15 & 0 \\
+three\_circles & UMKL & 30 & 3 & 0 & 3 & 0 & 0 & 0 & 0.02989 & 0 \\
+three\_circles & UQKL-Geo & 30 & 130.2 & 51.79 & 108.9 & 0 & 0.8667 & 0.1333 & 13.63 & 0 \\
+varied & UQKL-Euc & 30 & 48.67 & 31.89 & 23.8 & 0 & 1 & 0 & 13.14 & 0 \\
+varied & UMKL & 30 & 2.033 & 0.1826 & 2.033 & 0 & 0 & 0 & 0.03113 & 0 \\
+varied & UQKL-Geo & 30 & 60.5 & 35.31 & 35.9 & 0 & 0.9667 & 0.03333 & 15.91 & 0 \\
+vehicle & UQKL-Euc & 30 & 36.8 & 32.58 & 13.07 & 0.03333 & 0.9667 & 0.03333 & 16.52 & 0 \\
+vehicle & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.02533 & 0 \\
+vehicle & UQKL-Geo & 30 & 40.37 & 33.79 & 15.4 & 0.06667 & 1 & 0 & 18.03 & 0 \\
+wine & UQKL-Euc & 30 & 31.17 & 17.51 & 6.167 & 0.06667 & 1 & 0 & 11.79 & 0 \\
+wine & UMKL & 30 & 2 & 0 & 2 & 0 & 0 & 0 & 0.01988 & 0 \\
+wine & UQKL-Geo & 30 & 30.93 & 22.7 & 5.967 & 0.06667 & 1 & 0 & 11.67 & 0 \\
+\hline
+\end{longtable}

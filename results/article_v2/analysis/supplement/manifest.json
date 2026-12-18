@@ -1,0 +1,27 @@
+{
+  "status": "complete",
+  "collections": [
+    {
+      "block": "weight_decay",
+      "runs": 750
+    },
+    {
+      "block": "gamma",
+      "runs": 500
+    },
+    {
+      "block": "neighbors",
+      "runs": 400
+    },
+    {
+      "block": "depth",
+      "runs": 900
+    }
+  ],
+  "primary_metric": "ari",
+  "wd_families": [
+    "all30:25 contrasts",
+    "confirmation25:25 contrasts"
+  ],
+  "sensitivity_inference": "descriptive, no hypothesis tests"
+}

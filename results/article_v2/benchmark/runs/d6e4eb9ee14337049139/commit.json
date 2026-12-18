@@ -1,0 +1,50 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "euclidean",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 54,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "ukml_classical",
+    "id": "d6e4eb9ee14337049139",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/breast_cancer/ukml_classical_L10_g1.0_seed54",
+    "source_files": {
+      "metrics.json": "3c5206b4b66ae0fe4aab40a911cf167146aabd129ca91d47061bed9742922156",
+      "checkpoint.json": "9683e06b2e39a679660ff0dd4008fe8b71472a627bdb42f555ce673774875838",
+      "arrays.npz": "6fe84f93557e8aa9840a1583d93be7be6dcf6ab6640cead30ce7fc223fc04328",
+      "config.json": "b6f3eb425ee71ff034ea96f65ae664911c3b05fdeb4638ba008e161ad5016f5a",
+      "history.csv": "6310150bc91c4be42516cafd43036088876e348499f3cc34b85922533aba5f9e"
+    }
+  },
+  "files": {
+    "metrics.json": "590a2954994f9a175e416efc00c5f02c36839ca2033d0dc3543751fc5a80cb30",
+    "checkpoint.json": "9683e06b2e39a679660ff0dd4008fe8b71472a627bdb42f555ce673774875838",
+    "arrays.npz": "6fe84f93557e8aa9840a1583d93be7be6dcf6ab6640cead30ce7fc223fc04328",
+    "config.json": "b6f3eb425ee71ff034ea96f65ae664911c3b05fdeb4638ba008e161ad5016f5a",
+    "history.csv": "6310150bc91c4be42516cafd43036088876e348499f3cc34b85922533aba5f9e"
+  }
+}

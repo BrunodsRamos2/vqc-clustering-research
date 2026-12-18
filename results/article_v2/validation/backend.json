@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "synthetic_cases": [
+    {
+      "dtype": "torch.float32",
+      "qubits": 1,
+      "kernel_max_error": 0.0,
+      "gradient_max_error": 3.725290298461914e-08,
+      "trajectory_loss_max_error": 0.0
+    },
+    {
+      "dtype": "torch.float32",
+      "qubits": 2,
+      "kernel_max_error": 0.0,
+      "gradient_max_error": 7.450580596923828e-08,
+      "trajectory_loss_max_error": 2.384185791015625e-07
+    },
+    {
+      "dtype": "torch.float32",
+      "qubits": 3,
+      "kernel_max_error": 0.0,
+      "gradient_max_error": 1.1920928955078125e-07,
+      "trajectory_loss_max_error": 2.384185791015625e-07
+    },
+    {
+      "dtype": "torch.float32",
+      "qubits": 4,
+      "kernel_max_error": 0.0,
+      "gradient_max_error": 1.1920928955078125e-07,
+      "trajectory_loss_max_error": 1.1920928955078125e-07
+    },
+    {
+      "dtype": "torch.float64",
+      "qubits": 1,
+      "kernel_max_error": 5.551115123125783e-16,
+      "gradient_max_error": 6.661338147750939e-16,
+      "trajectory_loss_max_error": 8.881784197001252e-16
+    },
+    {
+      "dtype": "torch.float64",
+      "qubits": 2,
+      "kernel_max_error": 6.661338147750939e-16,
+      "gradient_max_error": 2.7755575615628914e-16,
+      "trajectory_loss_max_error": 8.881784197001252e-16
+    },
+    {
+      "dtype": "torch.float64",
+      "qubits": 3,
+      "kernel_max_error": 5.551115123125783e-16,
+      "gradient_max_error": 4.440892098500626e-16,
+      "trajectory_loss_max_error": 4.440892098500626e-16
+    },
+    {
+      "dtype": "torch.float64",
+      "qubits": 4,
+      "kernel_max_error": 6.661338147750939e-16,
+      "gradient_max_error": 2.7755575615628914e-16,
+      "trajectory_loss_max_error": 2.220446049250313e-16
+    }
+  ],
+  "saved_checkpoints": [
+    {
+      "dataset": "moons",
+      "max_error": 0.0,
+      "source": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/moons/uqkl_geo_L10_g1.0_seed42"
+    },
+    {
+      "dataset": "circles",
+      "max_error": 0.0,
+      "source": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/circles/uqkl_geo_L10_g1.0_seed42"
+    },
+    {
+      "dataset": "wine",
+      "max_error": 0.0,
+      "source": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/wine/uqkl_geo_L10_g1.0_seed42"
+    },
+    {
+      "dataset": "breast_cancer",
+      "max_error": 0.0,
+      "source": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/breast_cancer/uqkl_geo_L10_g1.0_seed42"
+    },
+    {
+      "dataset": "digits",
+      "max_error": 0.0,
+      "source": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/digits/uqkl_geo_L10_g1.0_seed42"
+    }
+  ]
+}

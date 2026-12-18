@@ -1,0 +1,52 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "digits",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 10,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 52,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqvl_ka_geodesic",
+    "id": "d6717c8a73b8e44a7375",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/digits/uqkl_geo_L10_g1.0_seed52",
+    "source_files": {
+      "metrics.json": "943c6418c99f1b04736bf36554a3e9a74d6765384ed5b1a76a5e26984955fee9",
+      "checkpoint.json": "71e81de5a4b3e8275c6c88a39aa88fb86d01f61666664cc3fce66dbc249805e6",
+      "arrays.npz": "3e856587e8494bdc7f43ab15188785824e39d02f00bd6149ebd29ceac8eb59e1",
+      "config.json": "bb87a32ebe818cf8ab81804cbde069dcd1c4cc649da2d2da8600d4b42e6840fd",
+      "history.csv": "ed0633d71650b9510e7b6db7c82f0e0e1bd41bba358b47b4b8b40d29a57f8f1f",
+      "diagnostics.csv": "6b7c70d875f91a3027befe0a1f840a193ab3272e8e73f707461b5b243c5d52c4"
+    }
+  },
+  "files": {
+    "metrics.json": "7a5c2ea95b7fdd0978969b0d12fc8a5d128b34cbe6396dda7aca0a44a4413782",
+    "checkpoint.json": "71e81de5a4b3e8275c6c88a39aa88fb86d01f61666664cc3fce66dbc249805e6",
+    "arrays.npz": "3e856587e8494bdc7f43ab15188785824e39d02f00bd6149ebd29ceac8eb59e1",
+    "config.json": "bb87a32ebe818cf8ab81804cbde069dcd1c4cc649da2d2da8600d4b42e6840fd",
+    "history.csv": "ed0633d71650b9510e7b6db7c82f0e0e1bd41bba358b47b4b8b40d29a57f8f1f",
+    "diagnostics.csv": "6b7c70d875f91a3027befe0a1f840a193ab3272e8e73f707461b5b243c5d52c4"
+  }
+}

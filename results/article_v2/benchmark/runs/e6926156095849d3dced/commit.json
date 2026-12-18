@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "iris",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 3,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 50,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "e6926156095849d3dced",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/iris/kernel_kmeans_L10_g1.0_seed50",
+    "source_files": {
+      "metrics.json": "323bbed065c1fba2e544301750d2e9abd2121ca3b881a2619909d1f13b218116",
+      "arrays.npz": "e7a56a87ce16b6416f00e93566e4d9a554c7940f026b7b714a7abed30b79a52b",
+      "config.json": "fa39d616fc4878ff9e38101a75f9e0d710a8e9a783beaaf676941a9cabe1feb6"
+    }
+  },
+  "files": {
+    "metrics.json": "a5160e4e1a568c9be9899a9aac634f1652ccadad0c5558c1c223d955ede2f9f6",
+    "arrays.npz": "e7a56a87ce16b6416f00e93566e4d9a554c7940f026b7b714a7abed30b79a52b",
+    "config.json": "fa39d616fc4878ff9e38101a75f9e0d710a8e9a783beaaf676941a9cabe1feb6"
+  }
+}

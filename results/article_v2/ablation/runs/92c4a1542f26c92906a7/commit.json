@@ -1,0 +1,50 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "dist_only",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 47,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqkl_geo_dist_only",
+    "id": "92c4a1542f26c92906a7",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/moons/uqkl_geo_dist_only_L10_g1.0_seed47",
+    "source_files": {
+      "metrics.json": "173f05d6cd42f68213aa1efc885c6e43a79563a9aaa7742b29704ad85fc0fd44",
+      "checkpoint.json": "6c79d0b835d105b748a41bd43ae5178ed71b7868d063ce76d239bf3588b056b5",
+      "arrays.npz": "96e22642b6dc9833b76c142ab54f038ce1f7bfe8c1dd2b4306fbedafc36abb91",
+      "config.json": "dc1023d80b615b60eacfdf6e9f5b642bb370a565eb29e0300445f422a9d85ddf",
+      "history.csv": "ba45c48f6581b0522fa7d164a3aa11d152287d1cfa25b6f38a158c10838a36c0"
+    }
+  },
+  "files": {
+    "metrics.json": "3cde1d890355a34fef0606a22628330d9aafe74331eeb217762d6d7a2c7a89c2",
+    "checkpoint.json": "6c79d0b835d105b748a41bd43ae5178ed71b7868d063ce76d239bf3588b056b5",
+    "arrays.npz": "96e22642b6dc9833b76c142ab54f038ce1f7bfe8c1dd2b4306fbedafc36abb91",
+    "config.json": "dc1023d80b615b60eacfdf6e9f5b642bb370a565eb29e0300445f422a9d85ddf",
+    "history.csv": "ba45c48f6581b0522fa7d164a3aa11d152287d1cfa25b6f38a158c10838a36c0"
+  }
+}

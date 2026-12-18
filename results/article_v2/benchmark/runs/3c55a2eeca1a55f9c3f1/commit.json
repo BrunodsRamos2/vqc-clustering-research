@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "wine",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 3,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 45,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "3c55a2eeca1a55f9c3f1",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/wine/kernel_kmeans_L10_g1.0_seed45",
+    "source_files": {
+      "metrics.json": "1e1725560035a831dff5e824fbe47508b213296f91a864f7534f5ee6269b4ad8",
+      "arrays.npz": "5ecc61691794e70307eb1dcebe1315b6578a5440014310ccc0d496692bb2f0e5",
+      "config.json": "e542a730879a747f9a108af5a87fb73f093247d83a1c3169f9bf534f125ac793"
+    }
+  },
+  "files": {
+    "metrics.json": "edefb066a2b8247554f28b1237c666d567c0688c73d6da346d1101cba85f2c24",
+    "arrays.npz": "5ecc61691794e70307eb1dcebe1315b6578a5440014310ccc0d496692bb2f0e5",
+    "config.json": "e542a730879a747f9a108af5a87fb73f093247d83a1c3169f9bf534f125ac793"
+  }
+}

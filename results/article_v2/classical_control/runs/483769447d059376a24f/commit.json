@@ -1,0 +1,56 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "euclidean",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 54,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "mlp_rbf_euc",
+    "architecture": {
+      "kind": "tanh_mlp_rbf_v1",
+      "input_dimension": 2,
+      "output_dimension": 2,
+      "hidden_dimension": 12,
+      "parameters": 60,
+      "reference_quantum_parameters": 60,
+      "rbf_width": 1.0,
+      "output_bias": false,
+      "initialization": "linear_fan_in_uniform"
+    },
+    "reference_run": "results/article_v2/benchmark/runs/4e906c5edf92c051033c",
+    "reference_commit_sha256": "52275b3df43d0f0166eb03d6f616b01dc380d6d7e9e955314e721df7ebbc5a32",
+    "id": "483769447d059376a24f"
+  },
+  "origin": {
+    "kind": "classical_mlp_executed",
+    "reference_run": "results/article_v2/benchmark/runs/4e906c5edf92c051033c"
+  },
+  "files": {
+    "metrics.json": "08abdc8eee8433afd0006e05f76830241ab2070cac6b347d4287f6a495dd69dc",
+    "checkpoint.json": "b98f0058e5e93e9d57438bc96d6bda3183b750860667f3cc9f473c8d1496baa7",
+    "arrays.npz": "c1000c00caa64db593b960a872fa3ec17a136805d6041b4a15c3d6f2d19ed85f",
+    "config.json": "bd47b7b60d7056a6af6d308ed689158c2fcc6382b46e5ca7a2890a875c60c2e5",
+    "history.csv": "bfa1f060fa275abebe9f64165b7aabaee5c2fef246539a41d1dc64ee04728aab",
+    "architecture.json": "95c4a42e6e886a79307198bb74dc520e7056a3dfe8c5dd438f9a5d4376f61a15"
+  }
+}

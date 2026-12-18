@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "pinwheel_2d",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 3,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 3,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 51,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_rbf",
+    "id": "05eb728b8933afe4a243",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/pinwheel_2d/spectral_rbf_L10_g1.0_seed51",
+    "source_files": {
+      "metrics.json": "1a35db9bb621e40e5143a767ad2d1d168f244fe3315ed90dac312ddb91170d12",
+      "arrays.npz": "33cef9b6c824cd07ecb39ce9ba2f05511924f70d00402015919555168cf83514",
+      "config.json": "786f3bc4cd31e2261be0cd45970f980d171750606b492bb67ed73e73edb14b5c"
+    }
+  },
+  "files": {
+    "metrics.json": "110eb2b931026581e648b46490f83258d3b54294715dded44b42efce66277b6c",
+    "arrays.npz": "33cef9b6c824cd07ecb39ce9ba2f05511924f70d00402015919555168cf83514",
+    "config.json": "786f3bc4cd31e2261be0cd45970f980d171750606b492bb67ed73e73edb14b5c"
+  }
+}

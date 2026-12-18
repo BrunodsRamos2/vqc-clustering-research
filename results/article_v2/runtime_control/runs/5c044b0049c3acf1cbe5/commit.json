@@ -1,0 +1,48 @@
+{
+  "task": {
+    "stage": "runtime",
+    "config": {
+      "dataset_name": "moons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "euclidean",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 46,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqkl_euc",
+    "method": "quantum",
+    "infinity_factor": 2,
+    "reference_run": "results/article_v2/ablation/runs/35953496ecc750c868e6",
+    "reference_commit_sha256": "d4135b9ebd3fd7bdeb0ceaa64529bb8a637f0692d89e0eb3437e76a6242bf138",
+    "id": "5c044b0049c3acf1cbe5"
+  },
+  "origin": {
+    "kind": "revision_executed",
+    "reference_run": "results/article_v2/ablation/runs/35953496ecc750c868e6"
+  },
+  "files": {
+    "metrics.json": "384ca1f1c26234f3144c02600fd161ad6447dd763acc4d23a9bba8fa71df2f19",
+    "checkpoint.json": "951badc3f1e59ca5c6de615486a5c18251b64026f3ed6febf167d6f5cd612790",
+    "arrays.npz": "edab2088a28fa6fd8e6bb18c60dd1b4eacab94afffd1e6579e9b0b063e8aa418",
+    "config.json": "76a3adc6593592dda5bb16e06779b0fdc78ad86a8dac016d94b59454f690bfee",
+    "history.csv": "472e0d0690923d63531ecc7e5524f26622a9da995f19279fb425c73feeddc7a2",
+    "protocol.json": "d731ec30b601f3e8c36dd5c315edef166abaf205136154ce2dd552b73a418380"
+  }
+}

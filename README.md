@@ -1,94 +1,66 @@
-# Unsupervised Quantum Variational Learning based on Kernel Alignment (UQVL-KA)
+# UQKL clustering research
 
-Repositório oficial do projeto de pesquisa de Mestrado sobre agrupamento quântico não-supervisionado usando circuitos quânticos variacionais (VQC) e alinhamento de kernel adaptativo em variedades geodésicas.
+Framework modular de clustering com kernels de fidelidade quântica, objetivo de reconstrução/distorção e baselines clássicos. Protocolo principal WD=0,01; experimentos novos de sensibilidade não alteram as coleções existentes.
 
----
+## Estrutura
 
-## 📌 Datasets Suportados
+- src/uqkl/: data, geometry, quantum, objectives, training, baselines, experiments, storage e analysis.
+- configs/: defaults, datasets e seis grades executáveis.
+- scripts/: interfaces de execução, auditoria e análise.
+- paper_guide/: roteiro atualizado, protocolo e mapa de evidências.
+- paper/: manuscrito ativo; articles/: fontes; data_cache/: cache preservado.
+- results/uqkl_euc_geo_v1/: fontes históricas preservadas.
+- results/article_v2/: novas coleções e análises.
+- backup/: guias, scripts, código/testes originais, notebook e documentação histórica.
 
-O projeto dá suporte a 16 conjuntos de dados padronizados (6 sintéticos e 10 reais):
+## Executar
 
-* **Sintéticos (6)**: `moons`, `circles`, `three_circles`, `pinwheel_2d`, `blobs`, `varied`
-* **Reais (10)**: `iris`, `wine`, `breast_cancer`, `digits`, `sonar`, `vehicle`, `glass`, `ecoli`, `ionosphere`, `parkinsons`
-
----
-
-## 🛠️ Configuração do Ambiente
-
-Este projeto utiliza o gerenciador de pacotes [`uv`](https://github.com/astral-sh/uv) para gerenciamento rápido de ambiente virtual e dependências Python 3.12.
-
-```bash
-# 1. Instalar as dependências do projeto
-uv sync
-
-# 2. Ativar o ambiente virtual (opcional)
-source .venv/bin/activate
-```
-
----
-
-## 🚀 Como Executar os Experimentos
-
-### 1. Benchmark Estatístico Principal (Protocolo Estritamente Não-Supervisionado)
-
-O arquivo `run_statistical_benchmark.py` executa os 7 modelos avaliados sob regras não-supervisionadas padronizadas de literatura (Heurística da Mediana para RBF, Método do Cotovelo para DBSCAN, $k=5$ para Spectral KNN e $\gamma = 10.0$ a priori para modelos quânticos e UMKL):
+Use o ambiente existente, sem reinstalar dependências para rodar o projeto:
 
 ```bash
-# Execução completa (30 rodadas em todos os 16 datasets com os 7 modelos)
-uv run python run_statistical_benchmark.py --n-runs 30 --epochs 200 --layers 10
-
-# Execução em datasets específicos
-uv run python run_statistical_benchmark.py --datasets moons circles iris --n-runs 30
+.venv/bin/python scripts/validate_backend.py
+.venv/bin/python scripts/run_article_suite.py --dry-run
+.venv/bin/python scripts/run_article_suite.py
+.venv/bin/python scripts/audit_results.py
+.venv/bin/python scripts/analyze_results.py
 ```
 
-#### Flags de Linha de Comando Disponíveis:
-* `--datasets`: Lista de datasets a executar (padrão: todos os 16).
-* `--n-runs`: Número de execuções independentes com seeds distintas (padrão: `30`).
-* `--n-samples`: Quantidade de pontos por dataset (padrão: `200`).
-* `--epochs`: Número de épocas de treinamento quântico (padrão: `200`).
-* `--layers`: Profundidade do circuito quântico $L$ (padrão: `10`).
-* `--gammas`: Grade de fatores de penalidade $\gamma$ (padrão: `10.0`).
-* `--output-dir`: Diretório base para salvar resultados (padrão: `results/statistical_benchmark`).
+A suíte coleta os blocos declarados e reaproveita resultados compatíveis. Ela não inicia a análise automaticamente. Retomada é automática por execução concluída, com hashes; configuração/código alterados exigem outra raiz de saída. Runs parcialmente gravadas são preservadas em incomplete/ e recalculadas desde o começo.
 
----
+Scripts individuais: run_benchmark.py, run_ablation.py, run_weight_decay.py, run_gamma.py, run_neighbors.py e run_depth.py. Flags: --config, --dry-run, --limit, --output-root, --no-reuse, --datasets, --seeds, --epochs, --layers e --n-samples. --limit limita quantas execuções novas ou importadas são processadas naquela chamada, não muda a grade científica.
 
-### 2. Execução dos Baselines Clássicos & Gráficos do Artigo
-
-Para recalcular as métricas dos baselines clássicos (Spectral RBF, LLE + Spectral, Kernel PCA, VQC não-treinado) e gerar os gráficos de fronteira de decisão:
+O controle clássico treinável MLP + RBF usa a mesma perda e os dados salvos do benchmark. Veja [o protocolo](docs/CLASSICAL_CONTROL.md). Execute `scripts/run_classical_control.py --stage pilot` para cinco datasets e cinco sementes ou `--stage full` para a grade completa; execuções concluídas são reutilizadas. Resultados ficam em `results/article_v2/classical_control/`.
 
 ```bash
-# Tabela de resultados dos baselines clássicos
-uv run python paper/run_classical_baselines.py
-
-# Gráficos de fronteiras de decisão
-uv run python paper/generate_classical_plots.py
+.venv/bin/python scripts/run_weight_decay.py --dry-run
+.venv/bin/python scripts/run_gamma.py --datasets moons --seeds 42 --epochs 2 --output-root results/smoke --limit 2
+.venv/bin/python scripts/audit_results.py --root results/smoke --allow-incomplete
+.venv/bin/python scripts/analyze_results.py --core-only
 ```
 
----
+Análise core usa explicitamente o benchmark/ablação históricos com30 seeds. --historical-root muda suas fontes; --supplement-only analisa WD/gamma/k/L completos; --output-dir escolhe nova saída. Análises core recusam sobrescrever saída existente.
 
-## 📂 Estrutura de Diretórios de Resultados (`results/`)
+## Contagens e configuração
 
-Todos os outputs gerados pelas execuções são organizados de forma hierárquica dentro da pasta `results/`:
+Benchmark3360 e ablação900 já existem. Faltam625 treinos WD0,400 gamma,300 vizinhos e500 profundidade, mais250 controles sem treino:1825 treinos novos. As grades reutilizam referencias gamma1/k5/L10, e os125 WD0 do piloto em ../poc/results/weight_decay_paired. Não mover/apagar essas fontes antes de importar suas runs.
 
-```text
-results/
-├── baselines/
-│   ├── figures/                       # Gráficos PNG das fronteiras de decisão dos baselines
-│   └── classical_baselines_results.csv# Tabela CSV com métricas dos baselines clássicos
-├── analysis_figures/                  # Figuras e tabelas LaTeX exportadas pelos notebooks
-└── statistical_benchmark/
-    ├── kernels/                       # Matrizes K_opt em formato comprimido .npz (para todas as N rodadas)
-    ├── plots/                         # Painéis comparativos 2D/3D, curvas de sensibilidade a gamma e boxplots
-    ├── raw_data/                      # Bases de dados CSV (runs_metrics_unsupervised.csv e runs_metrics_raw.csv)
-    └── reports/                       # Resumos estatísticos (statistical_summary.csv, hypothesis_tests.csv e statistical_report.md)
-```
+CPU/um thread, PennyLane state reuse, float32; L10/k5/gamma1/WD0,01, Adam lr0,05, até200 atualizações e early stopping25. configs/defaults.json e configs/datasets.json são ativos; config.json é snapshot legado. Gamma/vizinhos/camadas mudam separadamente conforme configs/experiments/. Maior ARI não é usado para ajustar hiperparâmetros.
 
----
-
-## 🧪 Testes de Unidade
-
-Para validar a integridade dos módulos e data loaders:
+## Testes e arquivos
 
 ```bash
-uv run python -m unittest discover tests
+MPLCONFIGDIR=/private/tmp/uqkl-mpl .venv/bin/python -m unittest discover -s tests -v
 ```
+
+Cada run grava JSON/CSV/NPZ e commit.json com checksums. Nenhum serviço MLflow é usado. Manifestos registram código, versões, contagens, plano e status. Módulos src/*.py e scripts/run_ablation_study.py são aliases pequenos para compatibilidade; código científico ativo está em src/uqkl/. Entrypoints antigos estão em backup/.
+
+O paper_guide/ descreve as perguntas, testes estatísticos e produtos esperados. As coleções antigas não devem ser somadas como observações independentes quando compartilham a mesma condição/seed.
+
+Uma análise core existente e completa pode ser reaproveitada após conferir hashes dos inputs, código e outputs; outras versões exigem --output-dir novo. Profundidade coleta gradientes a cada10 épocas nas condições Full; referências antigas têm diagnóstico mais denso.
+
+Análises complementares de conectividade, Full/Dist-Only, gradientes e custo computacional: [protocolo da revisão](docs/REVISION_EXPERIMENTS.md). O [plano do artigo](docs/ARTICLE_REVISION_PLAN.md) registra escopo e critérios de conclusão.
+
+A revisão foi concluída: [resultados e limites](docs/REVISION_RESULTS.md). O pacote local compacto de reprodução fica em `release/uqkl_reproducibility_20261010.zip`; ele não duplica observações ou kernels completos.
+
+
+Revisão do artigo: [auditoria Breast Cancer e robustez MLP](docs/P0_REVISION_RESULTS.md).

@@ -1,0 +1,22 @@
+{
+  "n_runs": 30,
+  "n_samples": 200,
+  "epochs": 200,
+  "layers": 10,
+  "gammas": [
+    1.0
+  ],
+  "learning_rate": 0.05,
+  "weight_decay": 0.01,
+  "use_early_stopping": true,
+  "patience": 25,
+  "min_delta": 0.0001,
+  "b_neighbors": 5,
+  "distance_metric": "geodesic",
+  "seed": 1,
+  "verbose_quantum": false,
+  "output_dir": "results/uqkl_euc_geo_v1/benchmark",
+  "gamma": 1.0,
+  "min_delta_abs": 1e-08,
+  "standardize_features": true
+}

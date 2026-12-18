@@ -1,0 +1,52 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 68,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqkl_geo",
+    "id": "354d03cc8c5f0c1295af",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/ablation/runs/breast_cancer/uqkl_geo_L10_g1.0_seed68",
+    "source_files": {
+      "metrics.json": "1273031b54e6a469be6e4f3bce242450b2d89eee0226715db7daffa8e198c825",
+      "checkpoint.json": "37f3b59bfa6a0ac7b20b8e363ec24c79877df4700e7229404231bd6bb633e4f6",
+      "arrays.npz": "bcb19bb2d08920ed7cdd2064513b8db9308b8f951d717c43cca0dc4730e48a25",
+      "config.json": "c5fde41e337f2ec1cb0bacdcb1765856e0363c3be158854bdb0867b9b86f23cf",
+      "history.csv": "a614c30304862edadce068028cdb3243d84d7347806ef2a09fd24780662ac40a",
+      "diagnostics.csv": "e26a3d6537a1420a49e1f70f4d44598c4c588c9d43b850027a4c84414e458295"
+    }
+  },
+  "files": {
+    "metrics.json": "7445f2dcfe5c1fd45b1deb9023148d780a116f2933161e5f63f419f205fbb3ae",
+    "checkpoint.json": "37f3b59bfa6a0ac7b20b8e363ec24c79877df4700e7229404231bd6bb633e4f6",
+    "arrays.npz": "bcb19bb2d08920ed7cdd2064513b8db9308b8f951d717c43cca0dc4730e48a25",
+    "config.json": "c5fde41e337f2ec1cb0bacdcb1765856e0363c3be158854bdb0867b9b86f23cf",
+    "history.csv": "a614c30304862edadce068028cdb3243d84d7347806ef2a09fd24780662ac40a",
+    "diagnostics.csv": "e26a3d6537a1420a49e1f70f4d44598c4c588c9d43b850027a4c84414e458295"
+  }
+}

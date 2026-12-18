@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "parkinsons",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 52,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "spectral_rbf",
+    "id": "3c8313dded3bf4f475c8",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/parkinsons/spectral_rbf_L10_g1.0_seed52",
+    "source_files": {
+      "metrics.json": "88708c5ebef34922fbb2996e89154de8d2f55a3015bc7042295b323602c20de2",
+      "arrays.npz": "ad326127785e94adf7aabde94e7e7fb4d933fa2914433941c98e93f1bc45365f",
+      "config.json": "f0718036cdc76fa6e97155aeb627aa302b7fc1f172fdef4dcbb895b26146dac8"
+    }
+  },
+  "files": {
+    "metrics.json": "3e0b6a94f2a89562053371e9228cbb7eaadeeeebab946b90b8b9db998050c188",
+    "arrays.npz": "ad326127785e94adf7aabde94e7e7fb4d933fa2914433941c98e93f1bc45365f",
+    "config.json": "f0718036cdc76fa6e97155aeb627aa302b7fc1f172fdef4dcbb895b26146dac8"
+  }
+}

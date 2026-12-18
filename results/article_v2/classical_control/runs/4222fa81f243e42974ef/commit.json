@@ -1,0 +1,56 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "vehicle",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 4,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 61,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "mlp_rbf_geo",
+    "architecture": {
+      "kind": "tanh_mlp_rbf_v1",
+      "input_dimension": 4,
+      "output_dimension": 4,
+      "hidden_dimension": 13,
+      "parameters": 117,
+      "reference_quantum_parameters": 120,
+      "rbf_width": 1.0,
+      "output_bias": false,
+      "initialization": "linear_fan_in_uniform"
+    },
+    "reference_run": "results/article_v2/benchmark/runs/e31a065ea70f940085a1",
+    "reference_commit_sha256": "c19509c744c3ddc8ccd9e5cf33c5c810927101896aa10c00aae70e2887e41836",
+    "id": "4222fa81f243e42974ef"
+  },
+  "origin": {
+    "kind": "classical_mlp_executed",
+    "reference_run": "results/article_v2/benchmark/runs/e31a065ea70f940085a1"
+  },
+  "files": {
+    "metrics.json": "04c825b7794a890c3899f5bf82990839bcdfbf4c82e117cd98de9be088b67662",
+    "checkpoint.json": "4db9e2bd31cee5cf301cf097773a90c8578179bc31facad1b5e6b32b2c67cd74",
+    "arrays.npz": "fb6442f10dda35ace9e0d4d104310cf8f8d69f308e9958e6fab526f2de405416",
+    "config.json": "486641aec712faf3951c609b4ba5981ad3f92b31d3ec047bee699bfa7659751c",
+    "history.csv": "e3c06d07be5a0912f88a4f94d74b369f1da31aad767c1b7e581c4b45d2533344",
+    "architecture.json": "7f03e8e1ec69e53ef26aa2c1454d45a16f1232cf58414aec045db7de16a5a407"
+  }
+}

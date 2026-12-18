@@ -1,0 +1,89 @@
+{
+  "moons": {
+    "n_clusters": 2,
+    "n_qubits": 2,
+    "use_pca": false,
+    "noise": 0.05
+  },
+  "circles": {
+    "n_clusters": 2,
+    "n_qubits": 2,
+    "use_pca": false,
+    "noise": 0.05
+  },
+  "pinwheel_2d": {
+    "n_clusters": 3,
+    "n_qubits": 3,
+    "use_pca": false,
+    "pinwheel_arms": 3,
+    "pinwheel_rad": 2.0,
+    "pinwheel_rate": 0.25,
+    "noise": 0.05
+  },
+  "varied": {
+    "n_clusters": 3,
+    "n_qubits": 3,
+    "use_pca": false
+  },
+  "iris": {
+    "n_clusters": 3,
+    "n_qubits": 4,
+    "use_pca": false
+  },
+  "wine": {
+    "n_clusters": 3,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "breast_cancer": {
+    "n_clusters": 2,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "digits": {
+    "n_clusters": 10,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "blobs": {
+    "n_clusters": 3,
+    "n_qubits": 2,
+    "use_pca": false
+  },
+  "three_circles": {
+    "n_clusters": 3,
+    "n_qubits": 2,
+    "use_pca": false,
+    "noise": 0.05
+  },
+  "sonar": {
+    "n_clusters": 2,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "vehicle": {
+    "n_clusters": 4,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "glass": {
+    "n_clusters": 6,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "ecoli": {
+    "n_clusters": 8,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "ionosphere": {
+    "n_clusters": 2,
+    "n_qubits": 4,
+    "use_pca": true
+  },
+  "parkinsons": {
+    "n_clusters": 2,
+    "n_qubits": 4,
+    "use_pca": true
+  }
+}

@@ -1,0 +1,41 @@
+\begin{longtable}{lllllllll}
+\caption{Paired ARI differences (a minus b), marginal 95\% bootstrap intervals and two-sided Wilcoxon with Holm correction.}\label{tab:table_ablation_contrasts}\\
+\hline
+dataset & a & b & n\_pairs & delta\_ari & ci95\_low & ci95\_high & p\_raw & p\_holm \\
+\hline
+\endfirsthead
+dataset & a & b & n\_pairs & delta\_ari & ci95\_low & ci95\_high & p\_raw & p\_holm \\
+\hline
+\endhead
+breast\_cancer & Full-Euc & Untrained & 30 & 0.101 & 0.03904 & 0.1656 & 0.01476 & 0.2509 \\
+breast\_cancer & Full-Euc & Rec Only & 30 & 0.05338 & -0.002789 & 0.1136 & 0.1782 & 1 \\
+breast\_cancer & Full-Euc & Dist Only-Euc & 30 & 0.07754 & 0.02241 & 0.1372 & 0.07236 & 0.796 \\
+breast\_cancer & Full-Geo & Untrained & 30 & 0.1562 & 0.08612 & 0.2309 & 0.0007162 & 0.01504 \\
+breast\_cancer & Full-Geo & Rec Only & 30 & 0.1086 & 0.0397 & 0.186 & 0.01546 & 0.2509 \\
+breast\_cancer & Full-Geo & Dist Only-Geo & 30 & 0.1116 & 0.04537 & 0.1849 & 0.01911 & 0.2867 \\
+circles & Full-Euc & Untrained & 30 & -0.03368 & -0.05485 & -0.01711 & 1.639e-07 & 3.934e-06 \\
+circles & Full-Euc & Rec Only & 30 & -0.03368 & -0.05485 & -0.01711 & 1.639e-07 & 3.934e-06 \\
+circles & Full-Euc & Dist Only-Euc & 30 & 7.347e-05 & -1.792e-05 & 0.0002037 & 0.2344 & 1 \\
+circles & Full-Geo & Untrained & 30 & 0.9034 & 0.8024 & 0.9783 & 9.313e-09 & 2.608e-07 \\
+circles & Full-Geo & Rec Only & 30 & 0.9034 & 0.8024 & 0.9783 & 9.313e-09 & 2.608e-07 \\
+circles & Full-Geo & Dist Only-Geo & 30 & -2.452e-05 & -7.355e-05 & 0 & 1 & 1 \\
+digits & Full-Euc & Untrained & 30 & 0.01752 & -0.0001068 & 0.03642 & 0.1009 & 1 \\
+digits & Full-Euc & Rec Only & 30 & 0.02274 & 0.002751 & 0.04323 & 0.03453 & 0.4489 \\
+digits & Full-Euc & Dist Only-Euc & 30 & -0.007075 & -0.01817 & 0.00348 & 0.4169 & 1 \\
+digits & Full-Geo & Untrained & 30 & 0.02438 & 0.002851 & 0.04618 & 0.06356 & 0.7627 \\
+digits & Full-Geo & Rec Only & 30 & 0.02959 & 0.007069 & 0.05275 & 0.02933 & 0.4106 \\
+digits & Full-Geo & Dist Only-Geo & 30 & 0.00129 & -0.008802 & 0.01084 & 0.8078 & 1 \\
+moons & Full-Euc & Untrained & 30 & 0.3394 & 0.2664 & 0.4092 & 2.608e-08 & 6.78e-07 \\
+moons & Full-Euc & Rec Only & 30 & 0.3297 & 0.2574 & 0.3986 & 3.539e-08 & 8.848e-07 \\
+moons & Full-Euc & Dist Only-Euc & 30 & -0.00189 & -0.01023 & 0.005206 & 0.8125 & 1 \\
+moons & Full-Geo & Untrained & 30 & 0.7033 & 0.6224 & 0.781 & 1.863e-09 & 5.588e-08 \\
+moons & Full-Geo & Rec Only & 30 & 0.6935 & 0.6082 & 0.7763 & 1.863e-09 & 5.588e-08 \\
+moons & Full-Geo & Dist Only-Geo & 30 & 2.68e-09 & 0 & 8.04e-09 & 1 & 1 \\
+wine & Full-Euc & Untrained & 30 & 0.04817 & 0.02129 & 0.0757 & 0.0009657 & 0.01835 \\
+wine & Full-Euc & Rec Only & 30 & 0.0553 & 0.02737 & 0.08309 & 0.0007921 & 0.01584 \\
+wine & Full-Euc & Dist Only-Euc & 30 & -0.0007256 & -0.01405 & 0.01305 & 0.9205 & 1 \\
+wine & Full-Geo & Untrained & 30 & 0.04336 & 0.01936 & 0.06968 & 0.001289 & 0.02321 \\
+wine & Full-Geo & Rec Only & 30 & 0.05049 & 0.02533 & 0.07764 & 0.0004729 & 0.0104 \\
+wine & Full-Geo & Dist Only-Geo & 30 & 0.002906 & -0.006889 & 0.01297 & 0.6431 & 1 \\
+\hline
+\end{longtable}

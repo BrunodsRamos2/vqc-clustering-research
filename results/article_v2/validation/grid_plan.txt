@@ -1,0 +1,54 @@
+{
+  "block": "benchmark",
+  "total": 3360,
+  "reuse": 3360,
+  "new": 0,
+  "new_training_runs": 0,
+  "new_evaluations_without_training": 0,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/benchmark"
+}
+{
+  "block": "ablation",
+  "total": 900,
+  "reuse": 900,
+  "new": 0,
+  "new_training_runs": 0,
+  "new_evaluations_without_training": 0,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/ablation"
+}
+{
+  "block": "weight_decay",
+  "total": 750,
+  "reuse": 125,
+  "new": 625,
+  "new_training_runs": 625,
+  "new_evaluations_without_training": 0,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/weight_decay"
+}
+{
+  "block": "gamma",
+  "total": 500,
+  "reuse": 100,
+  "new": 400,
+  "new_training_runs": 400,
+  "new_evaluations_without_training": 0,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/gamma"
+}
+{
+  "block": "neighbors",
+  "total": 400,
+  "reuse": 100,
+  "new": 300,
+  "new_training_runs": 300,
+  "new_evaluations_without_training": 0,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/neighbors"
+}
+{
+  "block": "depth",
+  "total": 900,
+  "reuse": 150,
+  "new": 750,
+  "new_training_runs": 500,
+  "new_evaluations_without_training": 250,
+  "output": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/article_v2/depth"
+}

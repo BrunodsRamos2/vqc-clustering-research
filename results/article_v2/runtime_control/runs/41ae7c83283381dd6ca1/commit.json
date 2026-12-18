@@ -1,0 +1,48 @@
+{
+  "task": {
+    "stage": "runtime",
+    "config": {
+      "dataset_name": "circles",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": false,
+      "distance_metric": "geodesic",
+      "n_qubits": 2,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 42,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "uqkl_geo",
+    "method": "quantum",
+    "infinity_factor": 2,
+    "reference_run": "results/article_v2/ablation/runs/647ca235d6b7447faf51",
+    "reference_commit_sha256": "4b25a9e6e28cd1329ae4798158bd388230e5fca0a139a7d7f1d181bf7e04bec1",
+    "id": "41ae7c83283381dd6ca1"
+  },
+  "origin": {
+    "kind": "revision_executed",
+    "reference_run": "results/article_v2/ablation/runs/647ca235d6b7447faf51"
+  },
+  "files": {
+    "metrics.json": "54b854b70da547b82447e2ff48700f4312059fc6308afeed08552ab97ff78fe8",
+    "checkpoint.json": "8032a862052b22543101f773574cf2ac4a7d517b1882726c062d0c5d8a5d31ba",
+    "arrays.npz": "f32eb424c703734ceae7cd882835de25541ed4bbb5729222f2b29411b89170a8",
+    "config.json": "02da776d33d8e6049db03b25f969d0337a27cf3d74d4a6da0f05450b0a4ff200",
+    "history.csv": "6725aa3df7be305e9899c59ef16cc6a87e7a16d6fbc0ad85261dcf1bea7b68fb",
+    "protocol.json": "422e854fa49d3fe1901e5b01148150fe9d68e23f926585881b66c9f1f3613cef"
+  }
+}

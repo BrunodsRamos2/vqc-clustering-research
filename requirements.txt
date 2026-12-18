@@ -1,10 +1,9 @@
-pennylane
-pennylane-lightning
-autograd
-matplotlib
-scikit-learn
-jupyter
-notebook
-torch
-mlflow
-tqdm
+# Runtime dependencies; pyproject.toml is the canonical environment definition.
+numpy>=2.0
+pandas>=2.0
+pennylane>=0.45.0
+torch>=2.12.1
+matplotlib>=3.11.0
+scikit-learn>=1.9.0
+scikit-posthocs>=0.14.0
+scipy>=1.11.0

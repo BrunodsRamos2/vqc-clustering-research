@@ -1,0 +1,11 @@
+{
+  "kind": "tanh_mlp_rbf_v1",
+  "input_dimension": 4,
+  "output_dimension": 4,
+  "hidden_dimension": 13,
+  "parameters": 117,
+  "reference_quantum_parameters": 120,
+  "rbf_width": 1.0,
+  "output_bias": false,
+  "initialization": "linear_fan_in_uniform"
+}

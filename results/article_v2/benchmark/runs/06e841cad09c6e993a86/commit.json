@@ -1,0 +1,46 @@
+{
+  "task": {
+    "config": {
+      "dataset_name": "breast_cancer",
+      "n_samples": 200,
+      "noise": 0.05,
+      "n_clusters": 2,
+      "use_pca": true,
+      "distance_metric": "geodesic",
+      "n_qubits": 4,
+      "layers": 10,
+      "b_neighbors": 5,
+      "gamma": 1.0,
+      "learning_rate": 0.05,
+      "weight_decay": 0.01,
+      "use_early_stopping": true,
+      "patience": 25,
+      "min_delta": 0.0001,
+      "min_delta_abs": 1e-08,
+      "cost_mode": "full",
+      "standardize_features": true,
+      "epochs": 200,
+      "seed": 52,
+      "pinwheel_arms": 3,
+      "pinwheel_rad": 2.0,
+      "pinwheel_rate": 0.25
+    },
+    "model": "kernel_kmeans",
+    "id": "06e841cad09c6e993a86",
+    "gradient_every": 0
+  },
+  "origin": {
+    "kind": "historical",
+    "path": "/Users/dev.bruramos/Developer/master/vqc-clustering-research/results/uqkl_euc_geo_v1/benchmark/runs/breast_cancer/kernel_kmeans_L10_g1.0_seed52",
+    "source_files": {
+      "metrics.json": "26050ae7fee8be555b3dd50cc3755b02f43e0b67de3301560a1bf16705c1e837",
+      "arrays.npz": "91999c29b8c2fd9c36d204a8480e89a429fcb1306af4452e5225707e56c67734",
+      "config.json": "cb8dc71fca85746b258b5f59ed528de1bfd744b9f8003d911a8971347c83cda4"
+    }
+  },
+  "files": {
+    "metrics.json": "b696caf6b7f3209cf58144cfee2bfa7c41681dd75ce06f9fe6b683c0dcebd79c",
+    "arrays.npz": "91999c29b8c2fd9c36d204a8480e89a429fcb1306af4452e5225707e56c67734",
+    "config.json": "cb8dc71fca85746b258b5f59ed528de1bfd744b9f8003d911a8971347c83cda4"
+  }
+}
